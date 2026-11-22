@@ -1,0 +1,45 @@
+.home-container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 42px clamp(16px, 4vw, 48px);
+}
+.feed-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h1 {
+  font:
+    500 clamp(38px, 6vw, 64px)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.feed-tabs {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0;
+  border-bottom: 1px solid #d3d6c9;
+}
+.feed-tabs button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 12px 4px;
+  font: inherit;
+  cursor: pointer;
+}
+.feed-tabs [aria-pressed='true'] {
+  color: #325739;
+  border-color: #325739;
+  font-weight: 600;
+}
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 24px;
+}
+app-recipe-card {
+  max-width: 420px;
+}

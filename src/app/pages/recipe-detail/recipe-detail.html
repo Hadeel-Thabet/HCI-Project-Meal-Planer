@@ -1,0 +1,226 @@
+<!-- Loading Spinner -->
+@if (loading) {
+  <div class="loading-container">
+    <mat-spinner diameter="48"></mat-spinner>
+  </div>
+}
+
+@if (!loading && recipe) {
+  <div class="recipe-detail-page">
+    <!-- Hero Image -->
+    <div class="hero-section">
+      @if (recipe.imageUrl) {
+        <img [src]="recipe.imageUrl" [alt]="recipe.title" class="hero-image" />
+      } @else {
+        <div class="hero-placeholder">
+          <mat-icon class="placeholder-icon">restaurant</mat-icon>
+        </div>
+      }
+    </div>
+
+    <div class="content-container">
+      <!-- Title & Author -->
+      <section class="title-section">
+        <h1 class="recipe-title">{{ recipe.title }}</h1>
+        <div class="author-row">
+          <span>by </span>
+          <a [routerLink]="['/profile', recipe.authorId]" class="author-link">{{
+            recipe.authorName
+          }}</a>
+          <span class="dot-separator">·</span>
+          <span class="date-posted">{{ recipe.createdAt | timeAgo }}</span>
+        </div>
+        <p class="recipe-description">{{ recipe.description }}</p>
+      </section>
+
+      <!-- Stats Row -->
+      <section class="stats-row">
+        <mat-chip-set>
+          <mat-chip>
+            <mat-icon matChipAvatar>schedule</mat-icon>
+            {{ recipe.cookingTime }} min
+          </mat-chip>
+          <mat-chip>
+            <mat-icon matChipAvatar>group</mat-icon>
+            {{ recipe.servings }} servings
+          </mat-chip>
+          <mat-chip>
+            <mat-icon matChipAvatar>restaurant_menu</mat-icon>
+            {{ recipe.cuisine }}
+          </mat-chip>
+        </mat-chip-set>
+      </section>
+
+      <!-- Average Rating -->
+      <section class="rating-summary">
+        <app-star-rating [rating]="recipe.averageRating" [readonly]="true"></app-star-rating>
+        <span class="rating-text"
+          >{{ recipe.averageRating }} ({{ recipe.ratings?.length || 0 }} ratings)</span
+        >
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="action-buttons">
+        @if (currentUserId === recipe.authorId) {
+          <a mat-stroked-button [routerLink]="['/recipe', recipe.id, 'edit']">Edit recipe</a>
+        }
+        <button
+          mat-icon-button
+          aria-label="Like recipe" [disabled]="liking"
+          [attr.aria-pressed]="isLiked"
+          (click)="toggleLike()"
+          [class.liked]="isLiked"
+        >
+          <mat-icon>{{ isLiked ? 'favorite' : 'favorite_border' }}</mat-icon>
+        </button>
+        <span class="action-count">{{ recipe.likes?.length || 0 }}</span>
+
+        <button
+          mat-icon-button
+          aria-label="Save recipe"
+          [attr.aria-pressed]="isSaved"
+          (click)="toggleSave()"
+          [class.saved]="isSaved"
+        >
+          <mat-icon>{{ isSaved ? 'bookmark' : 'bookmark_border' }}</mat-icon>
+        </button>
+
+        <button mat-icon-button aria-label="Copy recipe link" (click)="shareRecipe()">
+          <mat-icon>share</mat-icon>
+        </button>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- Ingredients -->
+      <section class="ingredients-section">
+        <h2>Ingredients</h2>
+        <mat-card>
+          <mat-card-content>
+            @for (ingredient of recipe.ingredients; track $index; let i = $index) {
+              <div class="ingredient-item">
+                <mat-checkbox
+                  [(ngModel)]="checkedIngredients[i]"
+                  [class.checked]="checkedIngredients[i]"
+                >
+                  {{ ingredient.quantity }} {{ ingredient.unit }} — {{ ingredient.name }}
+                </mat-checkbox>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- Cooking Steps -->
+      <section class="steps-section">
+        <h2>Cooking Steps</h2>
+        @for (step of recipe.steps; track $index; let i = $index) {
+          <mat-card class="step-card">
+            <mat-card-content>
+              <div class="step-row">
+                <span class="step-number">{{ i + 1 }}</span>
+                <p class="step-text">{{ step }}</p>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        }
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <!-- Nutritional Facts -->
+      @if (recipe.nutritionalFacts) {
+        <section class="nutrition-section">
+          <h2>Nutritional Facts</h2>
+          <mat-card class="nutrition-card">
+            <mat-card-content>
+              <div class="nutrition-grid">
+                <div class="nutrition-item">
+                  <span class="nutrition-value">{{ recipe.nutritionalFacts.calories }}</span>
+                  <span class="nutrition-label">Calories</span>
+                </div>
+                <div class="nutrition-item">
+                  <span class="nutrition-value">{{ recipe.nutritionalFacts.protein }}g</span>
+                  <span class="nutrition-label">Protein</span>
+                </div>
+                <div class="nutrition-item">
+                  <span class="nutrition-value">{{ recipe.nutritionalFacts.carbs }}g</span>
+                  <span class="nutrition-label">Carbs</span>
+                </div>
+                <div class="nutrition-item">
+                  <span class="nutrition-value">{{ recipe.nutritionalFacts.fat }}g</span>
+                  <span class="nutrition-label">Fat</span>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </section>
+
+        <mat-divider></mat-divider>
+      }
+
+      <!-- Ratings & Reviews -->
+      <section class="reviews-section">
+        <h2>Ratings & Reviews</h2>
+
+        @for (rating of recipe.ratings; track rating.userId) {
+          <mat-card class="review-card">
+            <mat-card-content>
+              <div class="review-header">
+                <app-star-rating [rating]="rating.score" [readonly]="true"></app-star-rating>
+                <span class="review-date">{{ rating.createdAt | timeAgo }}</span>
+              </div>
+              @if (rating.review) {
+                <p class="review-text">{{ rating.review }}</p>
+              }
+            </mat-card-content>
+          </mat-card>
+        }
+
+        <!-- Rate This Recipe -->
+        <mat-card class="rate-form-card">
+          <mat-card-header>
+            <mat-card-title>Rate this recipe</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="rate-stars">
+              <app-star-rating
+                [rating]="userRating"
+                [readonly]="false"
+                (ratingChange)="onRatingChange($event)"
+              ></app-star-rating>
+            </div>
+            <form [formGroup]="ratingForm">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Write a review (optional)</mat-label>
+                <textarea matInput maxlength="2000" formControlName="review" rows="3"></textarea>
+              </mat-form-field>
+            </form>
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="submitRating()"
+              [disabled]="!userRating"
+            >
+              Submit Rating
+            </button>
+          </mat-card-content>
+        </mat-card>
+      </section>
+
+      <mat-divider></mat-divider>
+
+      <app-comment-section [recipe]="recipe" />
+    </div>
+  </div>
+}
+
+@if (loadError) { <p role="alert">{{ loadError }}</p> } @else if (!loading && !recipe) {
+  <div class="not-found">
+    <mat-icon>error_outline</mat-icon>
+    <h2>Recipe not found</h2>
+    <p>The recipe you're looking for doesn't exist or has been removed.</p>
+  </div>
+}

@@ -1,0 +1,61 @@
+<mat-toolbar color="primary" class="navbar">
+  <div class="navbar-left">
+    <a routerLink="/home" class="brand">
+      <mat-icon>restaurant</mat-icon>
+      <span class="app-title">MealMate</span>
+    </a>
+
+    @if (authService.isLoggedIn()) {
+      <nav class="nav-links">
+        <a mat-button routerLink="/home" routerLinkActive="active">Home</a>
+        <a mat-button routerLink="/explore" routerLinkActive="active">Explore</a>
+        <a mat-button routerLink="/meal-planner" routerLinkActive="active">Meal Planner</a>
+        <a mat-button routerLink="/shopping-list" routerLinkActive="active">Shopping List</a>
+      </nav>
+    }
+  </div>
+
+  <div class="navbar-right">
+    @if (authService.isLoggedIn()) {
+      <a mat-fab extended routerLink="/create-recipe" class="create-btn">
+        <mat-icon>add</mat-icon>
+        Create Recipe
+      </a>
+
+      <!-- Mobile nav menu -->
+      <button
+        mat-icon-button
+        aria-label="Open navigation"
+        [matMenuTriggerFor]="mobileMenu"
+        class="mobile-menu-btn"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+      <mat-menu #mobileMenu="matMenu">
+        <a mat-menu-item routerLink="/home">Home</a>
+        <a mat-menu-item routerLink="/explore">Explore</a>
+        <a mat-menu-item routerLink="/meal-planner">Meal Planner</a>
+        <a mat-menu-item routerLink="/shopping-list">Shopping List</a>
+        <a mat-menu-item routerLink="/create-recipe">Create Recipe</a>
+      </mat-menu>
+
+      <!-- User menu -->
+      <button mat-icon-button aria-label="Open account menu" [matMenuTriggerFor]="userMenu">
+        <mat-icon>account_circle</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <a mat-menu-item [routerLink]="['/profile', authService.currentUser?.uid]">
+          <mat-icon>person</mat-icon>
+          Profile
+        </a>
+        <button mat-menu-item (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          Logout
+        </button>
+      </mat-menu>
+    } @else {
+      <a mat-button routerLink="/login">Login</a>
+      <a mat-raised-button color="accent" routerLink="/register">Register</a>
+    }
+  </div>
+</mat-toolbar>

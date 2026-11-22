@@ -1,0 +1,169 @@
+<div class="profile-container">
+  @if (loading) {
+    <div class="spinner-center">
+      <mat-spinner></mat-spinner>
+    </div>
+  }
+
+  @if (!loading && profileUser) {
+    <!-- Profile Header -->
+    <mat-card class="profile-header-card">
+      <div class="profile-header">
+        <div class="avatar-section">
+          @if (profileUser.photoURL) {
+            <img [src]="profileUser.photoURL" alt="Avatar" class="avatar-img" />
+          } @else {
+            <div class="avatar-placeholder">
+              <mat-icon>person</mat-icon>
+            </div>
+          }
+        </div>
+        <div class="profile-info">
+          <h2>{{ profileUser.displayName }}</h2>
+          <p class="bio">{{ profileUser.bio || 'No bio yet.' }}</p>
+        </div>
+        <div class="profile-actions">
+          @if (isOwnProfile) {
+            <button mat-raised-button color="primary" (click)="openEditProfile()">
+              <mat-icon>edit</mat-icon> Edit Profile
+            </button>
+          } @else {
+            <button
+              mat-raised-button
+              [color]="isFollowing ? '' : 'primary'"
+              (click)="toggleFollow()"
+            >
+              <mat-icon>{{ isFollowing ? 'person_remove' : 'person_add' }}</mat-icon>
+              {{ isFollowing ? 'Unfollow' : 'Follow' }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-item">
+          <span class="stat-value">{{ userRecipes.length }}</span>
+          <span class="stat-label">Recipes</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ profileUser.followers?.length || 0 }}</span>
+          <span class="stat-label">Followers</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ profileUser.following?.length || 0 }}</span>
+          <span class="stat-label">Following</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Tabs -->
+    <mat-tab-group class="profile-tabs">
+      <!-- My Recipes Tab -->
+      <mat-tab label="Recipes">
+        <div class="tab-content">
+          @if (userRecipes.length === 0) {
+            <div class="empty-state">
+              <mat-icon>restaurant_menu</mat-icon>
+              <p>No recipes posted yet.</p>
+            </div>
+          } @else {
+            <div class="recipes-grid">
+              @for (recipe of userRecipes; track recipe.id) {
+                <app-recipe-card
+                  [recipe]="recipe"
+                  (savedChanged)="refreshSaved()"
+                ></app-recipe-card>
+              }
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Saved Recipes Tab -->
+      @if (isOwnProfile) {
+        <mat-tab label="Saved Recipes">
+          <div class="tab-content">
+            @if (savedRecipes.length === 0) {
+              <div class="empty-state">
+                <mat-icon>bookmark_border</mat-icon>
+                <p>No saved recipes yet.</p>
+              </div>
+            } @else {
+              <div class="recipes-grid">
+                @for (recipe of savedRecipes; track recipe.id) {
+                  <app-recipe-card
+                    [recipe]="recipe"
+                    (savedChanged)="refreshSaved()"
+                  ></app-recipe-card>
+                }
+              </div>
+            }
+          </div>
+        </mat-tab>
+      }
+      <!-- Followers Tab -->
+      <mat-tab label="Followers">
+        <div class="tab-content">
+          @if (followers.length === 0) {
+            <div class="empty-state">
+              <mat-icon>group</mat-icon>
+              <p>No followers yet.</p>
+            </div>
+          } @else {
+            <div class="users-list">
+              @for (user of followers; track user.uid) {
+                <a class="user-card" [routerLink]="['/profile', user.uid]">
+                  <div class="user-card-content">
+                    @if (user.photoURL) {
+                      <img [src]="user.photoURL" alt="avatar" class="user-avatar" />
+                    } @else {
+                      <div class="user-avatar-placeholder"><mat-icon>person</mat-icon></div>
+                    }
+                    <span class="user-name">{{ user.displayName }}</span>
+                  </div>
+                </a>
+              }
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Following Tab -->
+      <mat-tab label="Following">
+        <div class="tab-content">
+          @if (following.length === 0) {
+            <div class="empty-state">
+              <mat-icon>group</mat-icon>
+              <p>Not following anyone yet.</p>
+            </div>
+          } @else {
+            <div class="users-list">
+              @for (user of following; track user.uid) {
+                <a class="user-card" [routerLink]="['/profile', user.uid]">
+                  <div class="user-card-content">
+                    @if (user.photoURL) {
+                      <img [src]="user.photoURL" alt="avatar" class="user-avatar" />
+                    } @else {
+                      <div class="user-avatar-placeholder"><mat-icon>person</mat-icon></div>
+                    }
+                    <span class="user-name">{{ user.displayName }}</span>
+                  </div>
+                </a>
+              }
+            </div>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (!loading && !profileUser) {
+    <div class="not-found">
+      <mat-icon>person_off</mat-icon>
+      <h2>User not found</h2>
+    </div>
+  }
+</div>

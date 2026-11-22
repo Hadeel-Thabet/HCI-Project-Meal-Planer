@@ -1,0 +1,73 @@
+.recipe-card {
+  height: 100%;
+  overflow: hidden;
+  background: #fffefa;
+  border-color: #dddcd1;
+  border-radius: 16px;
+}
+.photo-link {
+  display: block;
+}
+.photo-link img,
+.placeholder-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.65;
+  object-fit: cover;
+}
+.placeholder-image {
+  display: grid;
+  place-items: center;
+  background: #dfe9d9;
+  color: #426847;
+}
+mat-card-content {
+  padding: 20px;
+  flex: 1;
+}
+.recipe-meta,
+mat-card-actions,
+.score,
+.recipe-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.recipe-meta {
+  justify-content: space-between;
+  color: #486149;
+  font-size: 13px;
+}
+h2 {
+  margin: 12px 0 6px;
+  font:
+    600 25px/1.16 Georgia,
+    serif;
+}
+h2 a {
+  color: #26372c;
+}
+p {
+  color: #565d52;
+  margin: 8px 0 12px;
+}
+.author {
+  font-size: 13px;
+}
+mat-card-actions {
+  border-top: 1px solid #e4e3d9;
+  padding: 6px 12px;
+}
+.score {
+  margin-left: 10px;
+  color: #675231;
+}
+.score mat-icon,
+.recipe-meta mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+mat-card-actions button:last-child {
+  margin-left: auto;
+}

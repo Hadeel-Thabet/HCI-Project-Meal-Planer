@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function own(id) { return signedIn() && request.auth.uid == id; }
+    function changedOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+    function togglesSelf(before, after) {
+      let uid = request.auth.uid;
+      return after == before.removeAll([uid]) || (!(uid in before) && after == before.concat([uid]));
+    }
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if own(uid) && request.resource.data.uid == uid
+        && request.resource.data.followers == [] && request.resource.data.following == [];
+      allow update: if (own(uid) && changedOnly(['displayName','bio','photoURL','savedRecipes','following']))
+        || (signedIn() && uid != request.auth.uid && changedOnly(['followers'])
+          && togglesSelf(resource.data.followers, request.resource.data.followers));
+    }
+    match /recipes/{recipeId} {
+      allow read: if signedIn();
+      allow create: if own(request.resource.data.authorId) && request.resource.data.likes == []
+        && request.resource.data.comments == [] && request.resource.data.ratings == [];
+      allow update: if (own(resource.data.authorId) && changedOnly(['title','description','ingredients',
+          'steps','cookingTime','servings','cuisine','imageUrl','nutritionalFacts']))
+        || (signedIn() && changedOnly(['likes']) && togglesSelf(resource.data.likes, request.resource.data.likes))
+        || (signedIn() && changedOnly(['comments']) && validComment());
+      function validComment() {
+        let old = resource.data.comments;
+        let next = request.resource.data.comments;
+        let entry = next[old.size()];
+        return next == old.concat([entry]) && own(entry.userId)
+          && entry.text is string && entry.text.size() > 0 && entry.text.size() <= 2000;
+      }
+      match /ratings/{uid} {
+        allow read: if signedIn();
+        allow create, update: if own(uid) && request.resource.data.userId == uid
+          && request.resource.data.score is int && request.resource.data.score >= 1
+          && request.resource.data.score <= 5 && request.resource.data.review is string
+          && request.resource.data.review.size() <= 2000;
+      }
+    }
+    match /mealPlans/{planId} {
+      allow read: if own(resource.data.userId);
+      allow create: if own(request.resource.data.userId);
+      allow update: if own(resource.data.userId) && request.resource.data.userId == resource.data.userId
+        && request.resource.data.weekStartDate == resource.data.weekStartDate;
+    }
+  }
+}

@@ -1,0 +1,84 @@
+<div class="planner-container">
+  <!-- Header -->
+  <div class="planner-header">
+    <h1><mat-icon>calendar_today</mat-icon> Meal Planner</h1>
+    <div class="week-nav">
+      <button mat-icon-button (click)="changeWeek(-7)" matTooltip="Previous week">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <span class="week-label">{{ weekLabel }}</span>
+      <button mat-icon-button (click)="changeWeek(7)" matTooltip="Next week">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="spinner-center">
+      <mat-spinner></mat-spinner>
+    </div>
+  }
+
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (!loading) {
+    <!-- Meal Grid -->
+    <div class="meal-grid-wrapper">
+      <table class="meal-grid">
+        <thead>
+          <tr>
+            <th class="day-col">Day</th>
+            <th class="meal-col breakfast-col">Breakfast</th>
+            <th class="meal-col lunch-col">Lunch</th>
+            <th class="meal-col dinner-col">Dinner</th>
+            <th class="meal-col snack-col">Snack</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (day of days; track day) {
+            <tr class="day-row">
+              <td class="day-name">{{ day }}</td>
+              @for (mealType of mealTypes; track mealType) {
+                <td class="meal-cell">
+                  @if (getMealSlot(day, mealType); as slot) {
+                    <div class="meal-assigned">
+                      <a [routerLink]="['/recipe', slot.recipeId]" class="recipe-link">
+                        {{ slot.recipeTitle }}
+                      </a>
+                      <button
+                        mat-icon-button
+                        class="remove-btn"
+                        (click)="removeMeal(day, mealType)"
+                        matTooltip="Remove"
+                      >
+                        <mat-icon>close</mat-icon>
+                      </button>
+                    </div>
+                  } @else {
+                    <button
+                      mat-icon-button
+                      class="add-btn"
+                      (click)="openAddMeal(day, mealType)"
+                      [attr.aria-label]="'Add ' + day + ' ' + mealType"
+                      matTooltip="Add meal"
+                    >
+                      <mat-icon>add_circle_outline</mat-icon>
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="planner-footer">
+      <button mat-raised-button color="primary" (click)="generateShoppingList()">
+        <mat-icon>shopping_cart</mat-icon>
+        Generate Shopping List
+      </button>
+    </div>
+  }
+</div>

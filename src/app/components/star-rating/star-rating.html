@@ -1,0 +1,16 @@
+<div class="star-rating" [attr.aria-label]="rating + ' out of 5 stars'">
+  @for (star of stars; track star) {
+    @if (readonly) {
+      <mat-icon class="star-icon">{{ getStarIcon(star) }}</mat-icon>
+    } @else {
+      <button
+        type="button"
+        class="rate-button"
+        [attr.aria-label]="'Rate ' + star + ' out of 5'"
+        (click)="rate(star)"
+      >
+        <mat-icon class="star-icon">{{ getStarIcon(star) }}</mat-icon>
+      </button>
+    }
+  }
+</div>

@@ -1,0 +1,79 @@
+// Angular Material theming
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$green-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: (plain-family: (Roboto, Arial, sans-serif), brand-family: (Roboto, Arial, sans-serif)),
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: #fbfaf3;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  min-height: 100%;
+  font-family: 'Roboto', sans-serif;
+}
+
+// Custom CSS variables for the app color scheme (food/green theme)
+:root {
+  --app-primary: #345a3c;
+  --app-primary-light: #60ad5e;
+  --app-primary-dark: #005005;
+  --app-accent: #ff9800;
+  --app-accent-light: #ffc947;
+  --app-accent-dark: #c66900;
+  --app-warn: #d32f2f;
+  --app-background: #fafafa;
+  --app-surface: #ffffff;
+  --app-text: #212121;
+  --app-text-secondary: #757575;
+  --app-border: #e0e0e0;
+  --app-success: #4caf50;
+  --app-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --app-border-radius: 12px;
+}
+
+// Global utility styles
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: var(--app-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+@media print { app-navbar { display: none; } }
+
+// Scrollbar styling
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #bdbdbd;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9e9e9e;
+}

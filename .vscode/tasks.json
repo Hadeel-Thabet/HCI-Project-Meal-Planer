@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Firebase",
+      "type": "npm",
+      "script": "emulators",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": "$tsc",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting emulators",
+          "endsPattern": "All emulators ready"
+        }
+      }
+    },
+    {
+      "label": "Load sample recipes",
+      "type": "npm",
+      "script": "seed",
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Angular",
+      "type": "npm",
+      "script": "start",
+      "isBackground": true,
+      "problemMatcher": {
+        "pattern": "$tsc",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Building",
+          "endsPattern": "Local:.*http"
+        }
+      }
+    },
+    {
+      "label": "Start MealMate",
+      "dependsOrder": "sequence",
+      "dependsOn": ["Start Firebase", "Load sample recipes", "Start Angular"],
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+.planner-container {
+  max-width: 1100px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.planner-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 1.8rem;
+    color: #2e7d32;
+
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .week-label {
+      font-size: 1.1rem;
+      font-weight: 500;
+      min-width: 220px;
+      text-align: center;
+      color: #333;
+    }
+  }
+}
+
+.spinner-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+}
+
+.meal-grid-wrapper {
+  overflow-x: auto;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.meal-grid {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+
+  thead tr {
+    th {
+      padding: 14px 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: center;
+      color: #fff;
+
+      &.day-col {
+        background: #37474f;
+        width: 110px;
+      }
+      &.breakfast-col { background: #ef8c3a; }
+      &.lunch-col { background: #43a047; }
+      &.dinner-col { background: #3f51b5; }
+      &.snack-col { background: #e91e63; }
+    }
+  }
+
+  tbody {
+    .day-row {
+      border-bottom: 1px solid #f0f0f0;
+
+      &:last-child { border-bottom: none; }
+
+      &:nth-child(even) { background: #fafafa; }
+
+      .day-name {
+        padding: 12px 16px;
+        font-weight: 600;
+        color: #37474f;
+        background: #eceff1;
+        border-right: 2px solid #cfd8dc;
+        white-space: nowrap;
+        text-align: center;
+      }
+
+      .meal-cell {
+        padding: 10px 8px;
+        text-align: center;
+        vertical-align: middle;
+        border-right: 1px solid #f0f0f0;
+        min-height: 60px;
+        height: 72px;
+
+        &:last-child { border-right: none; }
+
+        .meal-assigned {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          background: #e8f5e9;
+          border-radius: 8px;
+          padding: 6px 8px;
+          gap: 4px;
+
+          .recipe-link {
+            text-decoration: none;
+            color: #2e7d32;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: left;
+            flex: 1;
+            line-height: 1.3;
+
+            &:hover { text-decoration: underline; }
+          }
+
+          .remove-btn {
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            flex-shrink: 0;
+            color: #c62828;
+
+            mat-icon { font-size: 18px; width: 18px; height: 18px; }
+          }
+        }
+
+        .add-btn {
+          color: #bdbdbd;
+          transition: color 0.2s;
+
+          &:hover { color: #4caf50; }
+
+          mat-icon { font-size: 28px; width: 28px; height: 28px; }
+        }
+      }
+    }
+  }
+}
+
+.planner-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

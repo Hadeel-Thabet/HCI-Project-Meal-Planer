@@ -1,0 +1,27 @@
+<main class="home-container">
+  <header class="feed-heading">
+    <h1>Recipe feed</h1>
+    <a mat-stroked-button routerLink="/explore">Search recipes</a>
+  </header>
+  <div class="feed-tabs" aria-label="Filter recipe feed">
+    <button [attr.aria-pressed]="!followingOnly" (click)="followingOnly = false">
+      All recipes
+    </button>
+    <button [attr.aria-pressed]="followingOnly" (click)="followingOnly = true">Following</button>
+  </div>
+  @if (loading()) {
+    <mat-spinner diameter="36" aria-label="Loading recipes"></mat-spinner>
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+  } @else if (visibleRecipes.length) {
+    <div class="recipe-grid">
+      @for (recipe of visibleRecipes; track recipe.id) {
+        <app-recipe-card [recipe]="recipe" />
+      }
+    </div>
+  } @else if (followingOnly) {
+    <p>Follow a cook from their profile to see their recipes here.</p>
+  } @else {
+    <p>The feed is ready for its first recipe. <a routerLink="/create-recipe">Share yours</a>.</p>
+  }
+</main>

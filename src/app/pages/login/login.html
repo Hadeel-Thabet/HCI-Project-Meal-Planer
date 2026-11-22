@@ -1,0 +1,83 @@
+<div class="login-container">
+  <figure class="food-photo">
+    <img src="images/chickpea-bowl.jpg" alt="Chickpea and vegetable bowl" />
+    <figcaption>Mediterranean chickpea bowl<small>20 minutes · Serves 2</small></figcaption>
+  </figure>
+  <mat-card class="login-card">
+    <h1>Welcome back.</h1>
+    <p class="intro">Sign in to your MealMate kitchen.</p>
+
+    <div>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Email</mat-label>
+          <input
+            matInput
+            formControlName="email"
+            autocomplete="email"
+            type="email"
+            placeholder="Enter your email"
+          />
+          <mat-icon matPrefix>email</mat-icon>
+          @if (loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched) {
+            <mat-error>Email is required</mat-error>
+          }
+          @if (loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched) {
+            <mat-error>Please enter a valid email</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            formControlName="password"
+            autocomplete="current-password"
+            [type]="hidePassword ? 'password' : 'text'"
+            placeholder="Enter your password"
+          />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            aria-label="Show or hide password"
+            (click)="hidePassword = !hidePassword"
+          >
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (
+            loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched
+          ) {
+            <mat-error>Password is required</mat-error>
+          }
+          @if (
+            loginForm.get('password')?.hasError('minlength') && loginForm.get('password')?.touched
+          ) {
+            <mat-error>Password must be at least 6 characters</mat-error>
+          }
+        </mat-form-field>
+
+        <button
+          mat-raised-button
+          color="primary"
+          class="full-width login-btn"
+          type="submit"
+          [disabled]="loginForm.invalid || isLoading"
+        >
+          @if (isLoading) {
+            <mat-spinner diameter="20"></mat-spinner>
+          } @else {
+            Sign in
+          }
+        </button>
+      </form>
+    </div>
+
+    <div>
+      <p class="register-link">
+        Don't have an account? <a routerLink="/register">Create an account</a>
+      </p>
+    </div>
+  </mat-card>
+</div>

@@ -1,0 +1,21 @@
+<section>
+  <h2>Comments ({{ recipe.comments.length }})</h2>
+  @for (comment of recipe.comments; track comment.id) {
+    <article>
+      <strong>{{ comment.userName }}</strong> · <small>{{ comment.createdAt | timeAgo }}</small>
+      <p>{{ comment.text }}</p>
+    </article>
+  }
+  <form (submit)="$event.preventDefault(); post()">
+    <mat-form-field appearance="outline" style="width: 100%">
+      <mat-label>Add a comment</mat-label>
+      <textarea matInput [formControl]="text" maxlength="2000" rows="3"></textarea>
+    </mat-form-field>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    <button mat-raised-button type="submit" [disabled]="text.invalid || posting()">
+      Post comment
+    </button>
+  </form>
+</section>

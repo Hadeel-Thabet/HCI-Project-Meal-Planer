@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>
+  <mat-icon>add_circle</mat-icon>
+  Add Meal — {{ data.day }} {{ data.mealType | titlecase }}
+</h2>
+
+<mat-dialog-content>
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>Search recipes</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="searchControl" placeholder="Type recipe name..." />
+  </mat-form-field>
+
+  @if (searching()) {
+    <div class="spinner-wrap">
+      <mat-spinner diameter="36"></mat-spinner>
+    </div>
+  }
+
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  } @else if (!searching()) {
+    @if (searchResults.length === 0) {
+      <div class="no-results">
+        <mat-icon>sentiment_dissatisfied</mat-icon>
+        <p>No recipes found.</p>
+      </div>
+    } @else {
+      <div class="recipe-options">
+        @for (recipe of searchResults; track recipe.id) {
+          <button mat-button class="recipe-list-item" (click)="selectRecipe(recipe)">
+            <div class="recipe-item-content">
+              <span class="recipe-title">{{ recipe.title }}</span>
+              <div class="recipe-meta">
+                <span class="cuisine">{{ recipe.cuisine }}</span>
+                <span class="time"><mat-icon>schedule</mat-icon>{{ recipe.cookingTime }} min</span>
+              </div>
+            </div>
+          </button>
+        }
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Cancel</button>
+</mat-dialog-actions>

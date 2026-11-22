@@ -1,0 +1,76 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 72px;
+  padding: 0 clamp(16px, 4vw, 64px);
+  background: #fffdf6;
+  border-bottom: 1px solid #deded0;
+  color: #293e30;
+}
+.navbar-left,
+.navbar-right,
+.nav-links,
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand {
+  color: inherit;
+  gap: 8px;
+  text-decoration: none;
+  margin-right: 12px;
+}
+.brand mat-icon {
+  border-radius: 11px;
+  background: #345a3c;
+  color: white;
+  padding: 7px;
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+}
+.app-title {
+  font:
+    bold 26px Georgia,
+    serif;
+  letter-spacing: -1.1px;
+}
+.nav-links {
+  gap: 2px;
+}
+.nav-links .active {
+  background: #e6edde;
+}
+.navbar-right a[mat-raised-button],
+.create-btn {
+  background: #345a3c;
+  color: white;
+}
+.mobile-menu-btn {
+  display: none;
+}
+@media (max-width: 920px) {
+  .nav-links,
+  .create-btn {
+    display: none !important;
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+}
+@media (max-width: 480px) {
+  .navbar-left, .navbar-right, .navbar { gap: 0; }
+  .brand { margin-right: 0; gap: 5px; }
+  .app-title { font-size: 23px; }
+  .navbar-right a { padding-inline: 12px; min-width: auto; }
+  .navbar {
+    height: 60px;
+    padding: 0 12px;
+  }
+  .navbar-right {
+    gap: 2px;
+  }
+}

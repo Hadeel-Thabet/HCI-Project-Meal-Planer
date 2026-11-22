@@ -1,0 +1,287 @@
+<div class="create-recipe-page">
+  <h1>{{ editId ? 'Edit recipe' : 'Create a recipe' }}</h1>
+
+  <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()">
+    <!-- Basic Info Section -->
+    <mat-card class="form-section">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>info</mat-icon>
+          Basic Information
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Recipe Title</mat-label>
+          <input matInput formControlName="title" placeholder="Enter recipe title" />
+          @if (recipeForm.get('title')?.hasError('required') && recipeForm.get('title')?.touched) {
+            <mat-error>Title is required</mat-error>
+          }
+          @if (recipeForm.get('title')?.hasError('minlength')) {
+            <mat-error>Title must be at least 3 characters</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Description</mat-label>
+          <textarea
+            matInput
+            formControlName="description"
+            rows="3"
+            placeholder="Describe your recipe"
+          ></textarea>
+          @if (
+            recipeForm.get('description')?.hasError('required') &&
+            recipeForm.get('description')?.touched
+          ) {
+            <mat-error>Description is required</mat-error>
+          }
+          @if (recipeForm.get('description')?.hasError('minlength')) {
+            <mat-error>Description must be at least 10 characters</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="photo-field">
+          <label for="recipe-photo">Recipe photo <small>(optional, up to 300 KB)</small></label>
+          <input
+            id="recipe-photo"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            (change)="selectPhoto($event)"
+          />
+          @if (photoError) {
+            <p role="alert">{{ photoError }}</p>
+          }
+          @if (recipeForm.controls.imageUrl.value) {
+            <img [src]="recipeForm.controls.imageUrl.value" alt="Recipe photo preview" />
+            <button mat-button type="button" (click)="recipeForm.controls.imageUrl.setValue('')">
+              Remove photo
+            </button>
+          } @else {
+            <mat-form-field appearance="outline" class="full-width"
+              ><mat-label>Or use a photo URL</mat-label>
+              <input
+                matInput
+                #photoUrl
+                type="url"
+                placeholder="https://example.com/photo.jpg"
+                (change)="recipeForm.controls.imageUrl.setValue(photoUrl.value.trim())"
+              />
+            </mat-form-field>
+          }
+        </div>
+
+        <div class="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Cooking Time (minutes)</mat-label>
+            <input matInput type="number" formControlName="cookingTime" placeholder="30" />
+            @if (
+              recipeForm.get('cookingTime')?.hasError('required') &&
+              recipeForm.get('cookingTime')?.touched
+            ) {
+              <mat-error>Required</mat-error>
+            }
+            @if (recipeForm.get('cookingTime')?.hasError('min')) {
+              <mat-error>Must be at least 1</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Servings</mat-label>
+            <input matInput type="number" formControlName="servings" placeholder="4" />
+            @if (
+              recipeForm.get('servings')?.hasError('required') &&
+              recipeForm.get('servings')?.touched
+            ) {
+              <mat-error>Required</mat-error>
+            }
+            @if (recipeForm.get('servings')?.hasError('min')) {
+              <mat-error>Must be at least 1</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Cuisine</mat-label>
+            <mat-select formControlName="cuisine">
+              @for (cuisine of cuisineOptions; track cuisine) {
+                <mat-option [value]="cuisine">{{ cuisine }}</mat-option>
+              }
+            </mat-select>
+            @if (
+              recipeForm.get('cuisine')?.hasError('required') && recipeForm.get('cuisine')?.touched
+            ) {
+              <mat-error>Required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Ingredients Section -->
+    <mat-card class="form-section">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>shopping_basket</mat-icon>
+          Ingredients
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div formArrayName="ingredients">
+          @for (ingredient of ingredients.controls; track ingredient; let i = $index) {
+            <div [formGroupName]="i" class="ingredient-row">
+              <mat-form-field appearance="outline" class="ingredient-name">
+                <mat-label>Ingredient</mat-label>
+                <input matInput formControlName="name" placeholder="e.g. Flour" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="ingredient-qty">
+                <mat-label>Qty</mat-label>
+                <input matInput type="number" formControlName="quantity" placeholder="2" />
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="ingredient-unit">
+                <mat-label>Unit</mat-label>
+                <mat-select formControlName="unit">
+                  @for (unit of unitOptions; track unit) {
+                    <mat-option [value]="unit">{{ unit }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="ingredient-cat">
+                <mat-label>Category</mat-label>
+                <mat-select formControlName="category">
+                  @for (cat of categoryOptions; track cat) {
+                    <mat-option [value]="cat">{{ cat }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <button
+                mat-icon-button
+                color="warn"
+                type="button"
+                aria-label="Remove ingredient" (click)="removeIngredient(i)"
+                [disabled]="ingredients.length <= 1"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
+
+        <button mat-stroked-button color="primary" type="button" (click)="addIngredient()">
+          <mat-icon>add</mat-icon>
+          Add Ingredient
+        </button>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Steps Section -->
+    <mat-card class="form-section">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>format_list_numbered</mat-icon>
+          Cooking Steps
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div formArrayName="steps">
+          @for (step of steps.controls; track step; let i = $index) {
+            <div [formGroupName]="i" class="step-row">
+              <span class="step-number">{{ i + 1 }}</span>
+
+              <mat-form-field appearance="outline" class="step-input">
+                <mat-label>Step {{ i + 1 }}</mat-label>
+                <textarea
+                  matInput
+                  formControlName="text"
+                  rows="2"
+                  placeholder="Describe this step..."
+                ></textarea>
+              </mat-form-field>
+
+              <div class="step-actions">
+                <button mat-icon-button type="button" aria-label="Move step up" (click)="moveStepUp(i)" [disabled]="i === 0">
+                  <mat-icon>arrow_upward</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  aria-label="Move step down" (click)="moveStepDown(i)"
+                  [disabled]="i === steps.length - 1"
+                >
+                  <mat-icon>arrow_downward</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  color="warn"
+                  type="button"
+                  aria-label="Remove step" (click)="removeStep(i)"
+                  [disabled]="steps.length <= 1"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <button mat-stroked-button color="primary" type="button" (click)="addStep()">
+          <mat-icon>add</mat-icon>
+          Add Step
+        </button>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Nutritional Facts Section -->
+    <mat-card class="form-section">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>monitor_heart</mat-icon>
+          Nutritional Facts (Optional)
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="nutrition-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Calories</mat-label>
+            <input matInput type="number" formControlName="calories" placeholder="0" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Protein (g)</mat-label>
+            <input matInput type="number" formControlName="protein" placeholder="0" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Carbs (g)</mat-label>
+            <input matInput type="number" formControlName="carbs" placeholder="0" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fat (g)</mat-label>
+            <input matInput type="number" formControlName="fat" placeholder="0" />
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Submit -->
+    <div class="submit-section">
+      <button
+        mat-raised-button
+        color="primary"
+        type="submit"
+        [disabled]="recipeForm.invalid || submitting || loading"
+        class="submit-btn"
+      >
+        @if (submitting) {
+          Saving…
+        } @else {
+          {{ editId ? 'Save changes' : 'Publish recipe' }}
+        }
+      </button>
+    </div>
+  </form>
+</div>

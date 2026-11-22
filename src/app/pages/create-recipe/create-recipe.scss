@@ -1,0 +1,145 @@
+.create-recipe-page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0 0 24px;
+    color: var(--app-text);
+  }
+}
+
+.form-section {
+  margin-bottom: 24px;
+
+  mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+  }
+
+  mat-card-content {
+    padding-top: 16px;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.photo-field {
+  display: grid;
+  gap: 10px;
+  align-items: start;
+  justify-items: start;
+  margin-bottom: 20px;
+}
+.photo-field img {
+  width: 180px;
+  max-height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.photo-field [role='alert'] {
+  color: #97382d;
+}
+// Row of small inputs
+.row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 150px;
+  }
+}
+
+// Ingredients
+.ingredient-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+
+  .ingredient-name {
+    flex: 2;
+    min-width: 140px;
+  }
+
+  .ingredient-qty {
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .ingredient-unit {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .ingredient-cat {
+    flex: 1;
+    min-width: 110px;
+  }
+}
+
+// Steps
+.step-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+
+  .step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--app-primary);
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    margin-top: 12px;
+  }
+
+  .step-input {
+    flex: 1;
+  }
+
+  .step-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+// Nutrition
+.nutrition-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
+// Submit
+.submit-section {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+
+  .submit-btn {
+    min-width: 200px;
+    height: 48px;
+    font-size: 16px;
+  }
+}
