@@ -16,9 +16,10 @@
           <input matInput formControlName="title" placeholder="Enter recipe title" />
           @if (recipeForm.get('title')?.hasError('required') && recipeForm.get('title')?.touched) {
             <mat-error>Title is required</mat-error>
-          }
-          @if (recipeForm.get('title')?.hasError('minlength')) {
+          } @else if (recipeForm.get('title')?.hasError('minlength')) {
             <mat-error>Title must be at least 3 characters</mat-error>
+          } @else if (recipeForm.get('title')?.hasError('pattern')) {
+            <mat-error>Title cannot be blank</mat-error>
           }
         </mat-form-field>
 
@@ -35,15 +36,17 @@
             recipeForm.get('description')?.touched
           ) {
             <mat-error>Description is required</mat-error>
-          }
-          @if (recipeForm.get('description')?.hasError('minlength')) {
+          } @else if (recipeForm.get('description')?.hasError('minlength')) {
             <mat-error>Description must be at least 10 characters</mat-error>
+          } @else if (recipeForm.get('description')?.hasError('pattern')) {
+            <mat-error>Description cannot be blank</mat-error>
           }
         </mat-form-field>
 
         <div class="photo-field">
           <label for="recipe-photo">Recipe photo <small>(optional, up to 300 KB)</small></label>
           <input
+            #fileInput
             id="recipe-photo"
             type="file"
             accept="image/png,image/jpeg,image/webp"
@@ -52,22 +55,24 @@
           @if (photoError) {
             <p role="alert">{{ photoError }}</p>
           }
-          @if (recipeForm.controls.imageUrl.value) {
-            <img [src]="recipeForm.controls.imageUrl.value" alt="Recipe photo preview" />
-            <button mat-button type="button" (click)="recipeForm.controls.imageUrl.setValue('')">
-              Remove photo
-            </button>
-          } @else {
-            <mat-form-field appearance="outline" class="full-width"
-              ><mat-label>Or use a photo URL</mat-label>
+          @if (!isUploadedPhoto) {
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Or use a photo URL</mat-label>
               <input
                 matInput
-                #photoUrl
                 type="url"
+                formControlName="imageUrl"
                 placeholder="https://example.com/photo.jpg"
-                (change)="recipeForm.controls.imageUrl.setValue(photoUrl.value.trim())"
               />
             </mat-form-field>
+          }
+          @if (recipeForm.controls.imageUrl.value?.trim()) {
+            <div class="photo-preview">
+              <img [src]="recipeForm.controls.imageUrl.value" alt="Recipe photo preview" />
+              <button mat-button type="button" (click)="removePhoto(fileInput)">
+                Remove photo
+              </button>
+            </div>
           }
         </div>
 
@@ -132,11 +137,17 @@
               <mat-form-field appearance="outline" class="ingredient-name">
                 <mat-label>Ingredient</mat-label>
                 <input matInput formControlName="name" placeholder="e.g. Flour" />
+                @if (ingredient.get('name')?.invalid && ingredient.get('name')?.touched) {
+                  <mat-error>Required</mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="ingredient-qty">
                 <mat-label>Qty</mat-label>
                 <input matInput type="number" formControlName="quantity" placeholder="2" />
+                @if (ingredient.get('quantity')?.invalid && ingredient.get('quantity')?.touched) {
+                  <mat-error>&gt; 0</mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="ingredient-unit">
@@ -146,6 +157,9 @@
                     <mat-option [value]="unit">{{ unit }}</mat-option>
                   }
                 </mat-select>
+                @if (ingredient.get('unit')?.invalid && ingredient.get('unit')?.touched) {
+                  <mat-error>Required</mat-error>
+                }
               </mat-form-field>
 
               <mat-form-field appearance="outline" class="ingredient-cat">
@@ -199,6 +213,9 @@
                   rows="2"
                   placeholder="Describe this step..."
                 ></textarea>
+                @if (step.get('text')?.invalid && step.get('text')?.touched) {
+                  <mat-error>Step description is required</mat-error>
+                }
               </mat-form-field>
 
               <div class="step-actions">

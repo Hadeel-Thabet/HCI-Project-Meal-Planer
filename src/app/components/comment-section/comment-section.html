@@ -1,21 +1,40 @@
-<section>
+<section class="comments-section">
   <h2>Comments ({{ recipe.comments.length }})</h2>
-  @for (comment of recipe.comments; track comment.id) {
-    <article>
-      <strong>{{ comment.userName }}</strong> · <small>{{ comment.createdAt | timeAgo }}</small>
-      <p>{{ comment.text }}</p>
-    </article>
+  @if (recipe.comments.length === 0) {
+    <p class="empty-comments">No comments yet. Start the conversation!</p>
+  } @else {
+    @for (comment of recipe.comments; track comment.id) {
+      <article class="comment-item">
+        <div class="comment-header">
+          <a [routerLink]="['/profile', comment.userId]" class="comment-author">
+            <strong>{{ comment.userName }}</strong>
+          </a>
+          <span>·</span>
+          <small class="comment-date">{{ comment.createdAt | timeAgo }}</small>
+        </div>
+        <p class="comment-text">{{ comment.text }}</p>
+      </article>
+    }
   }
-  <form (submit)="$event.preventDefault(); post()">
-    <mat-form-field appearance="outline" style="width: 100%">
+  <form class="comment-form" (submit)="$event.preventDefault(); post()">
+    <mat-form-field appearance="outline" class="full-width">
       <mat-label>Add a comment</mat-label>
-      <textarea matInput [formControl]="text" maxlength="2000" rows="3"></textarea>
+      <textarea
+        matInput
+        [formControl]="text"
+        maxlength="2000"
+        rows="3"
+        placeholder="Share your thoughts or tips on this recipe..."
+      ></textarea>
+      @if (text.invalid && text.touched) {
+        <mat-error>Please enter a comment before posting</mat-error>
+      }
     </mat-form-field>
     @if (error()) {
-      <p role="alert">{{ error() }}</p>
+      <p class="error-text" role="alert">{{ error() }}</p>
     }
-    <button mat-raised-button type="submit" [disabled]="text.invalid || posting()">
-      Post comment
+    <button mat-raised-button color="primary" type="submit" [disabled]="text.invalid || posting()">
+      {{ posting() ? 'Posting...' : 'Post comment' }}
     </button>
   </form>
 </section>

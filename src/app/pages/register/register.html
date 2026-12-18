@@ -25,6 +25,11 @@
             registerForm.get('displayName')?.touched
           ) {
             <mat-error>Name must be at least 3 characters</mat-error>
+          } @else if (
+            registerForm.get('displayName')?.hasError('pattern') &&
+            registerForm.get('displayName')?.touched
+          ) {
+            <mat-error>Display name cannot be blank</mat-error>
           }
         </mat-form-field>
 
@@ -86,6 +91,7 @@
           <input
             matInput
             formControlName="confirmPassword"
+            [errorStateMatcher]="confirmPasswordMatcher"
             autocomplete="new-password"
             [type]="hideConfirmPassword ? 'password' : 'text'"
             placeholder="Confirm your password"
@@ -105,12 +111,11 @@
             registerForm.get('confirmPassword')?.touched
           ) {
             <mat-error>Please confirm your password</mat-error>
-          }
-          @if (
+          } @else if (
             registerForm.hasError('passwordMismatch') &&
             registerForm.get('confirmPassword')?.touched
           ) {
-            <mat-hint>Passwords do not match</mat-hint>
+            <mat-error>Passwords do not match</mat-error>
           }
         </mat-form-field>
 

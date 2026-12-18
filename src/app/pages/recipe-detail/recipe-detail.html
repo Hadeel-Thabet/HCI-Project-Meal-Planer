@@ -62,7 +62,18 @@
       <!-- Action Buttons -->
       <section class="action-buttons">
         @if (currentUserId === recipe.authorId) {
-          <a mat-stroked-button [routerLink]="['/recipe', recipe.id, 'edit']">Edit recipe</a>
+          <a mat-stroked-button [routerLink]="['/recipe', recipe.id, 'edit']">
+            <mat-icon>edit</mat-icon> Edit recipe
+          </a>
+          <button
+            mat-stroked-button
+            color="warn"
+            type="button"
+            [disabled]="deleting"
+            (click)="deleteRecipe()"
+          >
+            <mat-icon>delete</mat-icon> Delete recipe
+          </button>
         }
         <button
           mat-icon-button
@@ -163,20 +174,27 @@
 
       <!-- Ratings & Reviews -->
       <section class="reviews-section">
-        <h2>Ratings & Reviews</h2>
+        <h2>Ratings & Reviews ({{ recipe.ratings.length }})</h2>
 
-        @for (rating of recipe.ratings; track rating.userId) {
-          <mat-card class="review-card">
-            <mat-card-content>
-              <div class="review-header">
-                <app-star-rating [rating]="rating.score" [readonly]="true"></app-star-rating>
-                <span class="review-date">{{ rating.createdAt | timeAgo }}</span>
-              </div>
-              @if (rating.review) {
-                <p class="review-text">{{ rating.review }}</p>
-              }
-            </mat-card-content>
-          </mat-card>
+        @if (recipe.ratings.length === 0) {
+          <p class="empty-reviews">No reviews yet. Be the first to rate this recipe!</p>
+        } @else {
+          @for (rating of recipe.ratings; track rating.userId) {
+            <mat-card class="review-card">
+              <mat-card-content>
+                <div class="review-header">
+                  <a [routerLink]="['/profile', rating.userId]" class="review-author">
+                    <strong>{{ rating.userName || 'Cook' }}</strong>
+                  </a>
+                  <app-star-rating [rating]="rating.score" [readonly]="true"></app-star-rating>
+                  <span class="review-date">{{ rating.createdAt | timeAgo }}</span>
+                </div>
+                @if (rating.review) {
+                  <p class="review-text">{{ rating.review }}</p>
+                }
+              </mat-card-content>
+            </mat-card>
+          }
         }
 
         <!-- Rate This Recipe -->
@@ -185,27 +203,33 @@
             <mat-card-title>Rate this recipe</mat-card-title>
           </mat-card-header>
           <mat-card-content>
-            <div class="rate-stars">
-              <app-star-rating
-                [rating]="userRating"
-                [readonly]="false"
-                (ratingChange)="onRatingChange($event)"
-              ></app-star-rating>
-            </div>
-            <form [formGroup]="ratingForm">
+            <form [formGroup]="ratingForm" (ngSubmit)="submitRating()">
+              <div class="rate-stars">
+                <app-star-rating
+                  [rating]="ratingForm.controls.score.value"
+                  [readonly]="false"
+                  (ratingChange)="onRatingChange($event)"
+                ></app-star-rating>
+              </div>
               <mat-form-field appearance="outline" class="full-width">
                 <mat-label>Write a review (optional)</mat-label>
-                <textarea matInput maxlength="2000" formControlName="review" rows="3"></textarea>
+                <textarea
+                  matInput
+                  maxlength="2000"
+                  formControlName="review"
+                  rows="3"
+                  placeholder="Share how this recipe turned out for you..."
+                ></textarea>
               </mat-form-field>
+              <button
+                mat-raised-button
+                color="primary"
+                type="submit"
+                [disabled]="ratingForm.invalid || submittingRating"
+              >
+                {{ submittingRating ? 'Submitting...' : 'Submit Rating' }}
+              </button>
             </form>
-            <button
-              mat-raised-button
-              color="primary"
-              (click)="submitRating()"
-              [disabled]="!userRating"
-            >
-              Submit Rating
-            </button>
           </mat-card-content>
         </mat-card>
       </section>

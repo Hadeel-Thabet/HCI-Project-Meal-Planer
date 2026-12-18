@@ -31,6 +31,7 @@
             <button
               mat-raised-button
               [color]="isFollowing ? '' : 'primary'"
+              [disabled]="followBusy"
               (click)="toggleFollow()"
             >
               <mat-icon>{{ isFollowing ? 'person_remove' : 'person_add' }}</mat-icon>
@@ -72,7 +73,9 @@
               @for (recipe of userRecipes; track recipe.id) {
                 <app-recipe-card
                   [recipe]="recipe"
+                  [showManage]="isOwnProfile"
                   (savedChanged)="refreshSaved()"
+                  (deleted)="onRecipeDeleted($event)"
                 ></app-recipe-card>
               }
             </div>
@@ -113,16 +116,28 @@
           } @else {
             <div class="users-list">
               @for (user of followers; track user.uid) {
-                <a class="user-card" [routerLink]="['/profile', user.uid]">
-                  <div class="user-card-content">
-                    @if (user.photoURL) {
-                      <img [src]="user.photoURL" alt="avatar" class="user-avatar" />
-                    } @else {
-                      <div class="user-avatar-placeholder"><mat-icon>person</mat-icon></div>
-                    }
-                    <span class="user-name">{{ user.displayName }}</span>
-                  </div>
-                </a>
+                <div class="user-row" appHighlight="#eef5ee">
+                  <a class="user-card" [routerLink]="['/profile', user.uid]">
+                    <div class="user-card-content">
+                      @if (user.photoURL) {
+                        <img [src]="user.photoURL" alt="avatar" class="user-avatar" />
+                      } @else {
+                        <div class="user-avatar-placeholder"><mat-icon>person</mat-icon></div>
+                      }
+                      <span class="user-name">{{ user.displayName }}</span>
+                    </div>
+                  </a>
+                  @if (!isCurrentUser(user.uid)) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [disabled]="followBusy"
+                      (click)="toggleFollowUser(user.uid)"
+                    >
+                      {{ isFollowingUser(user.uid) ? 'Unfollow' : 'Follow' }}
+                    </button>
+                  }
+                </div>
               }
             </div>
           }
@@ -140,16 +155,28 @@
           } @else {
             <div class="users-list">
               @for (user of following; track user.uid) {
-                <a class="user-card" [routerLink]="['/profile', user.uid]">
-                  <div class="user-card-content">
-                    @if (user.photoURL) {
-                      <img [src]="user.photoURL" alt="avatar" class="user-avatar" />
-                    } @else {
-                      <div class="user-avatar-placeholder"><mat-icon>person</mat-icon></div>
-                    }
-                    <span class="user-name">{{ user.displayName }}</span>
-                  </div>
-                </a>
+                <div class="user-row" appHighlight="#eef5ee">
+                  <a class="user-card" [routerLink]="['/profile', user.uid]">
+                    <div class="user-card-content">
+                      @if (user.photoURL) {
+                        <img [src]="user.photoURL" alt="avatar" class="user-avatar" />
+                      } @else {
+                        <div class="user-avatar-placeholder"><mat-icon>person</mat-icon></div>
+                      }
+                      <span class="user-name">{{ user.displayName }}</span>
+                    </div>
+                  </a>
+                  @if (!isCurrentUser(user.uid)) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      [disabled]="followBusy"
+                      (click)="toggleFollowUser(user.uid)"
+                    >
+                      {{ isFollowingUser(user.uid) ? 'Unfollow' : 'Follow' }}
+                    </button>
+                  }
+                </div>
               }
             </div>
           }

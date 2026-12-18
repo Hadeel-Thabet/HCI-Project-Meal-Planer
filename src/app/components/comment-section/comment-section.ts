@@ -1,4 +1,5 @@
 import { Component, Input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,8 +11,17 @@ import { RecipeService } from '../../services/recipe.service';
 
 @Component({
   selector: 'app-comment-section',
-  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, TimeAgoPipe],
+  standalone: true,
+  imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    TimeAgoPipe,
+  ],
   templateUrl: './comment-section.html',
+  styleUrl: './comment-section.scss',
 })
 export class CommentSectionComponent {
   @Input() recipe!: Recipe;

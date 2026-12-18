@@ -74,6 +74,12 @@ export class AuthService {
     await this.ensureProfile(user, user.displayName || email.split('@')[0]);
   }
 
+  async updateDisplayName(displayName: string) {
+    if (this.currentUser) {
+      await updateProfile(this.currentUser, { displayName: displayName.trim() });
+    }
+  }
+
   errorMessage(error: { code?: string }) {
     switch (error.code) {
       case 'auth/email-already-in-use':

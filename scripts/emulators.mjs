@@ -14,9 +14,19 @@ if (existsSync(join(dataDirectory, 'firebase-export-metadata.json'))) {
   args.push('--import', dataDirectory);
 }
 
-// Prefer the configured JDK on computers that also have an older Java on PATH.
+// Prefer the configured JDK on computers that also have an older Java on PATH,
+// or auto-detect a JDK root directory added directly to PATH without /bin.
+const javaBin = process.platform === 'win32' ? 'java.exe' : 'java';
 if (process.env.JAVA_HOME) {
   process.env.PATH = join(process.env.JAVA_HOME, 'bin') + delimiter + process.env.PATH;
+} else if (process.env.PATH) {
+  for (const entry of process.env.PATH.split(delimiter)) {
+    const trimmed = entry.trim().replace(/^"|"$/g, '');
+    if (trimmed && existsSync(join(trimmed, 'bin', javaBin))) {
+      process.env.PATH = join(trimmed, 'bin') + delimiter + process.env.PATH;
+      break;
+    }
+  }
 }
 const child = spawn(process.execPath, args, { stdio: 'inherit' });
 // Both processes receive Ctrl+C from the terminal. Let Firebase finish exporting.

@@ -7,12 +7,12 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { updateProfile } from 'firebase/auth';
 import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
 import { RecipeService } from '../../services/recipe.service';
 import { UserProfile, Recipe } from '../../models/recipe.model';
 import { RecipeCardComponent } from '../../components/recipe-card/recipe-card';
+import { HighlightDirective } from '../../directives/highlight.directive';
 import { EditProfileDialogComponent } from './edit-profile-dialog';
 
 @Component({
@@ -27,6 +27,7 @@ import { EditProfileDialogComponent } from './edit-profile-dialog';
     MatProgressSpinnerModule,
     MatDialogModule,
     RecipeCardComponent,
+    HighlightDirective,
   ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
@@ -38,6 +39,7 @@ export class ProfileComponent implements OnInit {
   followers: UserProfile[] = [];
   following: UserProfile[] = [];
   loading = true;
+  followBusy = false;
   error = '';
   profileUid = '';
   constructor(
@@ -60,6 +62,12 @@ export class ProfileComponent implements OnInit {
   }
   get isFollowing() {
     return this.auth.followingIds().includes(this.profileUid);
+  }
+  isFollowingUser(uid: string) {
+    return this.auth.followingIds().includes(uid);
+  }
+  isCurrentUser(uid: string) {
+    return this.auth.currentUser?.uid === uid;
   }
   async loadProfile(showSpinner = true) {
     const uid = this.profileUid;
@@ -92,12 +100,39 @@ export class ProfileComponent implements OnInit {
       this.changes.markForCheck();
     }
   }
+  onRecipeDeleted(deletedId: string) {
+    this.userRecipes = this.userRecipes.filter((r) => r.id !== deletedId);
+    this.savedRecipes = this.savedRecipes.filter((r) => r.id !== deletedId);
+    this.changes.markForCheck();
+  }
   async toggleFollow() {
+    if (this.followBusy) return;
+    this.followBusy = true;
     try {
       await this.users.setFollowing(this.auth.currentUser!.uid, this.profileUid, !this.isFollowing);
       await this.loadProfile(false);
     } catch {
       this.snack.open('Could not update your following list.', 'Close', { duration: 3000 });
+    } finally {
+      this.followBusy = false;
+      this.changes.markForCheck();
+    }
+  }
+  async toggleFollowUser(targetUid: string) {
+    if (this.followBusy || this.isCurrentUser(targetUid)) return;
+    this.followBusy = true;
+    try {
+      await this.users.setFollowing(
+        this.auth.currentUser!.uid,
+        targetUid,
+        !this.isFollowingUser(targetUid),
+      );
+      await this.loadProfile(false);
+    } catch {
+      this.snack.open('Could not update your following list.', 'Close', { duration: 3000 });
+    } finally {
+      this.followBusy = false;
+      this.changes.markForCheck();
     }
   }
   openEditProfile() {
@@ -108,7 +143,7 @@ export class ProfileComponent implements OnInit {
         if (!result) return;
         try {
           await this.users.updateUserProfile(this.profileUid, result);
-          await updateProfile(this.auth.currentUser!, { displayName: result.displayName });
+          await this.auth.updateDisplayName(result.displayName);
           await this.loadProfile(false);
         } catch {
           this.snack.open('Could not save your profile. Please try again.', 'Close', {

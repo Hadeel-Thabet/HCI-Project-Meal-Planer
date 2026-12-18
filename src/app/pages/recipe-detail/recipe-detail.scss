@@ -231,47 +231,19 @@ h2 {
     margin-top: 16px;
   }
 
+  .empty-reviews {
+    color: var(--app-text-secondary);
+    font-size: 14px;
+    margin: 0 0 12px;
+  }
+
+  .review-author {
+    color: var(--app-primary);
+    font-size: 14px;
+  }
+
   .rate-stars {
     margin: 12px 0;
-  }
-}
-
-// Comments
-.comments-section {
-  .comment-item {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--app-border);
-
-    &:last-of-type {
-      border-bottom: none;
-    }
-  }
-
-  .comment-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
-
-    strong {
-      font-size: 14px;
-    }
-
-    .comment-date {
-      font-size: 12px;
-      color: var(--app-text-secondary);
-    }
-  }
-
-  .comment-text {
-    font-size: 14px;
-    line-height: 1.5;
-    margin: 0;
-    color: var(--app-text);
-  }
-
-  .comment-form {
-    margin-top: 16px;
   }
 }
 

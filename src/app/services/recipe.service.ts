@@ -4,6 +4,7 @@ import {
   arrayRemove,
   arrayUnion,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -18,6 +19,7 @@ import {
 } from 'firebase/firestore';
 import { FirebaseService } from './firebase.service';
 import { Recipe, Comment, Rating } from '../models/recipe.model';
+import { filterAndSortRecipes, RecipeSort } from '../models/recipe-filter';
 
 @Injectable({ providedIn: 'root' })
 export class RecipeService {
@@ -72,6 +74,10 @@ export class RecipeService {
     return updateDoc(doc(this.firebase.db, 'recipes', id), { ...data });
   }
 
+  deleteRecipe(id: string) {
+    return deleteDoc(doc(this.firebase.db, 'recipes', id));
+  }
+
   setLiked(recipeId: string, userId: string, liked: boolean) {
     return updateDoc(doc(this.firebase.db, 'recipes', recipeId), {
       likes: liked ? arrayUnion(userId) : arrayRemove(userId),
@@ -92,25 +98,14 @@ export class RecipeService {
     return setDoc(doc(this.firebase.db, 'recipes', recipeId, 'ratings', rating.userId), rating);
   }
 
-  filterRecipes(recipes: Recipe[], search: string, cuisine = 'All', time = 'All') {
-    const term = search.trim().toLowerCase();
-    return recipes.filter((recipe) => {
-      const searchable = [
-        recipe.title,
-        recipe.description,
-        ...recipe.ingredients.map((i) => i.name),
-      ];
-      const matchesTime =
-        time === 'All' ||
-        (time === 'Under 30min' && recipe.cookingTime < 30) ||
-        (time === '30-60min' && recipe.cookingTime >= 30 && recipe.cookingTime <= 60) ||
-        (time === 'Over 60min' && recipe.cookingTime > 60);
-      return (
-        (cuisine === 'All' || recipe.cuisine === cuisine) &&
-        matchesTime &&
-        searchable.some((value) => value.toLowerCase().includes(term))
-      );
-    });
+  filterRecipes(
+    recipes: Recipe[],
+    search: string,
+    cuisine = 'All',
+    time = 'All',
+    sort: RecipeSort = 'newest',
+  ) {
+    return filterAndSortRecipes(recipes, search, cuisine, time, sort);
   }
 
   async getRecipesByUser(userId: string) {

@@ -1,32 +1,58 @@
 <div class="explore-container">
-  <h1>Explore recipes</h1>
-  <div class="search-section">
-    <mat-form-field appearance="outline" class="search-field">
-      <mat-label>Search recipes</mat-label>
-      <input matInput [formControl]="searchControl" placeholder="Search by name, ingredient..." />
-      <mat-icon matPrefix>search</mat-icon>
-    </mat-form-field>
+  <div class="explore-header">
+    <h1>Explore recipes</h1>
+    @if (hasActiveFilters) {
+      <button mat-stroked-button type="button" (click)="resetFilters()">
+        <mat-icon>filter_alt_off</mat-icon> Reset filters
+      </button>
+    }
   </div>
 
-  <!-- Cuisine Filter -->
-  <div class="filter-section">
-    <label class="filter-label">Cuisine</label>
-    <mat-button-toggle-group [value]="selectedCuisine" (change)="selectedCuisine = $event.value">
-      @for (cuisine of cuisines; track cuisine) {
-        <mat-button-toggle [value]="cuisine">{{ cuisine }}</mat-button-toggle>
-      }
-    </mat-button-toggle-group>
-  </div>
+  <form [formGroup]="filterForm">
+    <div class="search-section">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search recipes</mat-label>
+        <input
+          matInput
+          formControlName="search"
+          placeholder="Search by recipe name, cuisine, or ingredients (e.g. chickpeas, cucumber)..."
+        />
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+    </div>
 
-  <!-- Cooking Time Filter -->
-  <div class="filter-section">
-    <label class="filter-label">Cooking Time</label>
-    <mat-button-toggle-group [value]="selectedTime" (change)="selectedTime = $event.value">
-      @for (time of cookingTimes; track time) {
-        <mat-button-toggle [value]="time">{{ time }}</mat-button-toggle>
-      }
-    </mat-button-toggle-group>
-  </div>
+    <!-- Cuisine Filter -->
+    <div class="filter-section">
+      <label class="filter-label">Cuisine</label>
+      <mat-button-toggle-group formControlName="cuisine">
+        @for (cuisine of cuisines; track cuisine) {
+          <mat-button-toggle [value]="cuisine">{{ cuisine }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </div>
+
+    <div class="filter-row">
+      <!-- Cooking Time Filter -->
+      <div class="filter-section">
+        <label class="filter-label">Cooking Time</label>
+        <mat-button-toggle-group formControlName="time">
+          @for (time of cookingTimes; track time) {
+            <mat-button-toggle [value]="time">{{ time }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      </div>
+
+      <!-- Sort By -->
+      <div class="filter-section">
+        <label class="filter-label">Sort By</label>
+        <mat-button-toggle-group formControlName="sort">
+          @for (opt of sortOptions; track opt.value) {
+            <mat-button-toggle [value]="opt.value">{{ opt.label }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+      </div>
+    </div>
+  </form>
 
   <!-- Results -->
   @if (error()) {

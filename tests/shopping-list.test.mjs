@@ -23,3 +23,8 @@ test('shopping combines quantities across recipes and keeps different units sepa
     {ingredient:'0.5 cups Lentils', category:'Pantry',checked:false},
   ]);
 });
+
+test('empty meal plan after clearing slots produces zero planned recipes', () => {
+  const meals = { Monday: {}, Tuesday: {} };
+  assert.equal(countPlannedRecipes(meals).size, 0);
+});

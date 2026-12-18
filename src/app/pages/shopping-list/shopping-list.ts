@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,11 +8,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { AuthService } from '../../services/auth.service';
 import { MealPlanService } from '../../services/meal-plan.service';
 import { ShoppingListService } from '../../services/shopping-list.service';
 import { ShoppingItem } from '../../models/recipe.model';
+import { countPlannedRecipes } from '../../models/shopping-list';
 
 interface CategoryGroup {
   category: string;
@@ -32,6 +34,7 @@ interface CategoryGroup {
     MatCheckboxModule,
     MatExpansionModule,
     MatSnackBarModule,
+    MatTooltipModule,
   ],
   templateUrl: './shopping-list.html',
   styleUrl: './shopping-list.scss',
@@ -47,6 +50,7 @@ export class ShoppingListComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private authService: AuthService,
     private mealPlanService: MealPlanService,
     private shopping: ShoppingListService,
@@ -86,18 +90,31 @@ export class ShoppingListComponent implements OnInit {
     this.weekLabel = `${start.toLocaleDateString('en-US', opts)} - ${end.toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`;
   }
 
+  changeWeek(offset: number) {
+    const next = new Date(this.weekStart);
+    next.setDate(next.getDate() + offset);
+    this.router.navigate(['/shopping-list'], {
+      queryParams: { week: next.toISOString() },
+    });
+  }
+
   async loadShoppingList() {
     if (!this.currentUser) return;
     this.loading = true;
     this.hasNoMealPlan = false;
     this.error = '';
+    this.categoryGroups = [];
     try {
       const mealPlan = await this.mealPlanService.getMealPlan(this.currentUser.uid, this.weekStart);
-      if (!mealPlan) {
+      if (!mealPlan || countPlannedRecipes(mealPlan.meals).size === 0) {
         this.hasNoMealPlan = true;
         return;
       }
       const items = await this.shopping.generate(mealPlan);
+      if (items.length === 0) {
+        this.hasNoMealPlan = true;
+        return;
+      }
       this.groupByCategory(items);
     } catch (err) {
       this.error = 'Could not load your shopping list. Please refresh.';

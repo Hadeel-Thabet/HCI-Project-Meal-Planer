@@ -6,6 +6,20 @@
   margin: 0 auto;
 }
 
+.explore-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-row {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
 .search-section {
   margin-bottom: 16px;
 }

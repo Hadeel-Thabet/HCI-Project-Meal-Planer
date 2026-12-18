@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -53,27 +53,38 @@ export class RecipeDetailComponent implements OnInit {
   get isSaved() {
     return this.authService.savedIds().includes(this.recipe?.id || '');
   }
-  userRating = 0;
+  deleting = false;
+  submittingRating = false;
   checkedIngredients: boolean[] = [];
 
-  // Rating form
+  // Rating reactive form
   ratingForm = new FormGroup({
-    review: new FormControl(''),
+    score: new FormControl<number>(0, {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(1), Validators.max(5)],
+    }),
+    review: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(2000)],
+    }),
   });
 
   constructor(
     private changes: ChangeDetectorRef,
     private route: ActivatedRoute,
+    private router: Router,
     private recipeService: RecipeService,
     private authService: AuthService,
     private snackBar: MatSnackBar,
   ) {}
 
   ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.loadRecipe(id);
-    }
+    this.route.paramMap.subscribe((params) => {
+      const id = params.get('id');
+      if (id) {
+        this.loadRecipe(id);
+      }
+    });
   }
 
   async loadRecipe(id: string) {
@@ -88,8 +99,9 @@ export class RecipeDetailComponent implements OnInit {
           // Check if user already rated
           const existing = this.recipe.ratings?.find((r) => r.userId === userId);
           if (existing) {
-            this.userRating = existing.score;
-            this.ratingForm.patchValue({ review: existing.review });
+            this.ratingForm.patchValue({ score: existing.score, review: existing.review });
+          } else {
+            this.ratingForm.reset({ score: 0, review: '' });
           }
         }
       }
@@ -154,16 +166,43 @@ export class RecipeDetailComponent implements OnInit {
   }
 
   onRatingChange(score: number) {
-    this.userRating = score;
+    this.ratingForm.controls.score.setValue(score);
+    this.ratingForm.controls.score.markAsTouched();
+  }
+
+  async deleteRecipe() {
+    if (
+      !this.recipe ||
+      this.currentUserId !== this.recipe.authorId ||
+      this.deleting ||
+      !window.confirm(`Delete "${this.recipe.title}"? This cannot be undone.`)
+    ) {
+      return;
+    }
+    this.deleting = true;
+    try {
+      await this.recipeService.deleteRecipe(this.recipe.id);
+      this.snackBar.open('Recipe deleted.', 'Close', { duration: 2500 });
+      await this.router.navigate(['/profile', this.currentUserId]);
+    } catch {
+      this.deleting = false;
+      this.changes.markForCheck();
+      this.snackBar.open('Could not delete this recipe.', 'Close', { duration: 3000 });
+    }
   }
 
   async submitRating() {
-    if (!this.userRating || !this.recipe || !this.currentUserId) return;
+    if (this.ratingForm.invalid || !this.recipe || !this.currentUserId || this.submittingRating) {
+      return;
+    }
+    this.submittingRating = true;
+    const { score, review } = this.ratingForm.getRawValue();
 
     const rating: Rating = {
       userId: this.currentUserId,
-      score: this.userRating as 1 | 2 | 3 | 4 | 5,
-      review: this.ratingForm.value.review || '',
+      userName: this.currentUserName,
+      score: score as 1 | 2 | 3 | 4 | 5,
+      review: review.trim(),
       createdAt: new Date(),
     };
 
@@ -186,6 +225,9 @@ export class RecipeDetailComponent implements OnInit {
     } catch (error) {
       this.changes.markForCheck();
       this.snackBar.open('Error submitting rating', 'Close', { duration: 3000 });
+    } finally {
+      this.submittingRating = false;
+      this.changes.markForCheck();
     }
   }
 }

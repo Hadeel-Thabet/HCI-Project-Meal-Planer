@@ -22,6 +22,7 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if own(request.resource.data.authorId) && request.resource.data.likes == []
         && request.resource.data.comments == [] && request.resource.data.ratings == [];
+      allow delete: if own(resource.data.authorId);
       allow update: if (own(resource.data.authorId) && changedOnly(['title','description','ingredients',
           'steps','cookingTime','servings','cuisine','imageUrl','nutritionalFacts']))
         || (signedIn() && changedOnly(['likes']) && togglesSelf(resource.data.likes, request.resource.data.likes))

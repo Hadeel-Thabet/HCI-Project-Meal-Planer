@@ -34,6 +34,7 @@ export interface Comment {
 
 export interface Rating {
   userId: string;
+  userName?: string;
   score: 1 | 2 | 3 | 4 | 5;
   review: string;
   createdAt: Date;

@@ -25,11 +25,19 @@ import { UserProfile } from '../../models/recipe.model';
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Display Name</mat-label>
           <input matInput formControlName="displayName" placeholder="Your name" />
+          @if (form.get('displayName')?.hasError('required') && form.get('displayName')?.touched) {
+            <mat-error>Display name is required</mat-error>
+          } @else if (form.get('displayName')?.hasError('minlength')) {
+            <mat-error>Name must be at least 3 characters</mat-error>
+          } @else if (form.get('displayName')?.hasError('pattern')) {
+            <mat-error>Display name cannot be blank</mat-error>
+          }
         </mat-form-field>
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Bio</mat-label>
           <textarea
             matInput
+            maxlength="300"
             formControlName="bio"
             rows="3"
             placeholder="Tell us about yourself"
@@ -77,7 +85,7 @@ export class EditProfileDialogComponent implements OnInit {
         this.data.profile?.displayName || '',
         [Validators.required, Validators.minLength(3), Validators.pattern(/.*\S.*/)],
       ],
-      bio: [this.data.profile?.bio || ''],
+      bio: [this.data.profile?.bio || '', [Validators.maxLength(300)]],
       photoURL: [this.data.profile?.photoURL || ''],
     });
   }

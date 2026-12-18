@@ -100,6 +100,18 @@ export class CreateRecipeComponent implements OnInit {
     }
   }
 
+  get isUploadedPhoto(): boolean {
+    return (this.recipeForm.controls.imageUrl.value || '').startsWith('data:');
+  }
+
+  removePhoto(fileInput?: HTMLInputElement) {
+    this.recipeForm.controls.imageUrl.setValue('');
+    this.photoError = '';
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  }
+
   selectPhoto(event: Event) {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
@@ -180,7 +192,7 @@ export class CreateRecipeComponent implements OnInit {
     const recipe: Partial<Recipe> = {
       title: (form.title || '').trim(),
       description: (form.description || '').trim(),
-      imageUrl: form.imageUrl || '',
+      imageUrl: (form.imageUrl || '').trim(),
       cookingTime: form.cookingTime || 0,
       servings: form.servings || 1,
       cuisine: form.cuisine || '',

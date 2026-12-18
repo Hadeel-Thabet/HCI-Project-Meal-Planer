@@ -1,4 +1,5 @@
 // Classroom fixtures. The hosts and project ID are deliberately fixed to the local emulators.
+import { readFileSync } from 'node:fs';
 import { initializeApp, deleteApp } from 'firebase/app';
 import {
   getAuth,
@@ -24,8 +25,11 @@ const app = initializeApp({
 });
 const auth = getAuth(app);
 const db = getFirestore(app);
-connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-connectFirestoreEmulator(db, '127.0.0.1', 8080);
+const firebaseConfig = JSON.parse(readFileSync(new URL('../firebase.json', import.meta.url), 'utf8'));
+const authPort = firebaseConfig.emulators?.auth?.port ?? 9099;
+const firestorePort = firebaseConfig.emulators?.firestore?.port ?? 8088;
+connectAuthEmulator(auth, `http://127.0.0.1:${authPort}`, { disableWarnings: true });
+connectFirestoreEmulator(db, '127.0.0.1', firestorePort);
 const password = 'MealMateDemo1';
 
 const cooks = [

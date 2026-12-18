@@ -12,8 +12,10 @@ export class FirebaseService {
 
   constructor() {
     if (environment.useEmulators) {
-      connectAuthEmulator(this.auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-      connectFirestoreEmulator(this.db, '127.0.0.1', 8080);
+      connectAuthEmulator(this.auth, `http://127.0.0.1:${environment.emulatorPorts.auth}`, {
+        disableWarnings: true,
+      });
+      connectFirestoreEmulator(this.db, '127.0.0.1', environment.emulatorPorts.firestore);
     }
   }
 }

@@ -27,10 +27,18 @@
     }
   }
 
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
   .week-label {
     font-size: 1rem;
     color: #666;
     font-weight: 500;
+    min-width: 190px;
+    text-align: center;
   }
 }
 

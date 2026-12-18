@@ -26,7 +26,9 @@ import { HighlightDirective } from '../../directives/highlight.directive';
 })
 export class RecipeCardComponent {
   @Input() recipe!: Recipe;
+  @Input() showManage = false;
   @Output() savedChanged = new EventEmitter<void>();
+  @Output() deleted = new EventEmitter<string>();
   busy = signal(false);
 
   constructor(
@@ -39,6 +41,24 @@ export class RecipeCardComponent {
   }
   get saved() {
     return this.auth.savedIds().includes(this.recipe.id);
+  }
+
+  async deleteRecipe() {
+    if (this.busy() || !window.confirm(`Delete "${this.recipe.title}"? This cannot be undone.`)) {
+      return;
+    }
+    this.busy.set(true);
+    try {
+      await this.recipes.deleteRecipe(this.recipe.id);
+      this.snack.open('Recipe deleted.', 'Close', { duration: 2500 });
+      this.deleted.emit(this.recipe.id);
+    } catch {
+      this.snack.open('Could not delete this recipe. Please try again.', 'Close', {
+        duration: 3000,
+      });
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   async toggle(action: 'like' | 'save') {

@@ -30,6 +30,7 @@
     <span class="score"><mat-icon>star</mat-icon> {{ recipe.averageRating || 'Unrated' }}</span>
     <button
       mat-icon-button
+      class="save-btn"
       appHighlight="#e7eee5"
       aria-label="Save recipe"
       [attr.aria-pressed]="saved"
@@ -38,5 +39,23 @@
     >
       <mat-icon>{{ saved ? 'bookmark' : 'bookmark_border' }}</mat-icon>
     </button>
+    @if (showManage) {
+      <a
+        mat-icon-button
+        [routerLink]="['/recipe', recipe.id, 'edit']"
+        aria-label="Edit recipe"
+      >
+        <mat-icon>edit</mat-icon>
+      </a>
+      <button
+        mat-icon-button
+        color="warn"
+        aria-label="Delete recipe"
+        [disabled]="busy()"
+        (click)="deleteRecipe()"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    }
   </mat-card-actions>
 </mat-card>
