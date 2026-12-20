@@ -1,3 +1,4 @@
+// Keep cards the same height and clip content to rounded corners.
 .recipe-card {
   height: 100%;
   overflow: hidden;
@@ -5,6 +6,7 @@
   border-color: #dddcd1;
   border-radius: 16px;
 }
+// Give the photo and placeholder the same preview area.
 .photo-link {
   display: block;
 }
@@ -21,6 +23,7 @@
   background: #dfe9d9;
   color: #426847;
 }
+// Space the card content and recipe details.
 mat-card-content {
   padding: 20px;
   flex: 1;
@@ -38,6 +41,7 @@ mat-card-actions,
   color: #486149;
   font-size: 13px;
 }
+// Distinguish the title, description and author link.
 h2 {
   margin: 12px 0 6px;
   font:
@@ -54,6 +58,7 @@ p {
 .author {
   font-size: 13px;
 }
+// Align card actions with the score and bookmark.
 mat-card-actions {
   border-top: 1px solid #e4e3d9;
   padding: 6px 12px;

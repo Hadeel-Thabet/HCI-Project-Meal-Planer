@@ -1,9 +1,11 @@
+// Stack the navigation and active page across the full viewport height.
 :host {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
+// Give the routed page room to grow below the navigation.
 router-outlet + * {
   flex: 1;
   padding: 16px;

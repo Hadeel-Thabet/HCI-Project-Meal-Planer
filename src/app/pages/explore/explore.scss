@@ -1,3 +1,4 @@
+// Center the search page and limit its width.
 .explore-container {
   min-height: 100vh;
   background-color: #fafafa;
@@ -6,6 +7,7 @@
   margin: 0 auto;
 }
 
+// Align the page heading with the reset action.
 .explore-header {
   display: flex;
   align-items: center;
@@ -14,6 +16,7 @@
   flex-wrap: wrap;
 }
 
+// Arrange the search field and filter groups.
 .filter-row {
   display: flex;
   gap: 24px;
@@ -28,6 +31,7 @@
   width: 100%;
 }
 
+// Style filter labels and their selectable options.
 .filter-section {
   margin-bottom: 16px;
 
@@ -45,6 +49,7 @@
   }
 }
 
+// Center feedback while the feed loads.
 .loading-container {
   display: flex;
   flex-direction: column;
@@ -59,6 +64,7 @@
   }
 }
 
+// Give empty search results a distinct message and icon.
 .empty-container {
   display: flex;
   flex-direction: column;
@@ -84,6 +90,7 @@
   }
 }
 
+// Lay out the recipe cards in a grid.
 .recipe-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -92,6 +99,7 @@
 }
 
 // Tablet
+// Adapt the grid for tablet widths.
 @media (max-width: 960px) {
   .recipe-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -100,6 +108,7 @@
 }
 
 // Mobile
+// Reduce padding and adjust controls for phones.
 @media (max-width: 600px) {
   .explore-container {
     padding: 16px;

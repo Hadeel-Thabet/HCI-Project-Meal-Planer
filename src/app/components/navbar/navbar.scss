@@ -1,3 +1,4 @@
+// Place the navigation groups at opposite ends of the toolbar.
 .navbar {
   display: flex;
   align-items: center;
@@ -17,6 +18,7 @@
   align-items: center;
   gap: 12px;
 }
+// Align the brand icon and title.
 .brand {
   color: inherit;
   gap: 8px;
@@ -38,6 +40,7 @@
     serif;
   letter-spacing: -1.1px;
 }
+// Mark the active route in the desktop links.
 .nav-links {
   gap: 2px;
 }
@@ -45,6 +48,7 @@
   background: #e6edde;
 }
 .navbar-right a[mat-raised-button],
+// Set the default visibility of desktop and mobile actions.
 .create-btn {
   background: #345a3c;
   color: white;
@@ -52,6 +56,7 @@
 .mobile-menu-btn {
   display: none;
 }
+// Replace desktop links with a menu on narrower screens.
 @media (max-width: 920px) {
   .nav-links,
   .create-btn {
@@ -61,6 +66,7 @@
     display: inline-flex;
   }
 }
+// Reduce spacing and text size for phones.
 @media (max-width: 480px) {
   .navbar-left, .navbar-right, .navbar { gap: 0; }
   .brand { margin-right: 0; gap: 5px; }

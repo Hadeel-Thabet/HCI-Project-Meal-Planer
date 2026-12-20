@@ -1,3 +1,4 @@
+// Align the dialog heading and icon.
 h2[mat-dialog-title] {
   display: flex;
   align-items: center;
@@ -5,11 +6,13 @@ h2[mat-dialog-title] {
   color: #2e7d32;
 }
 
+// Give the search field the full dialog width.
 .search-field {
   width: 100%;
   margin-bottom: 8px;
 }
 
+// Center progress and empty-result feedback.
 .spinner-wrap {
   display: flex;
   justify-content: center;
@@ -31,6 +34,7 @@ h2[mat-dialog-title] {
   }
 }
 
+// Make the whole result row selectable with hover feedback.
 .recipe-list-item {
   width: 100%;
   height: auto;
@@ -46,6 +50,7 @@ h2[mat-dialog-title] {
   }
 }
 
+// Arrange each recipe title and cooking details.
 .recipe-item-content {
   display: flex;
   flex-direction: column;
@@ -78,6 +83,7 @@ h2[mat-dialog-title] {
   }
 }
 
+// Limit the space used by a long results list.
 mat-dialog-content {
   min-width: 380px;
   max-height: 460px;

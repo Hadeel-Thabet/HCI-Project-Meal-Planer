@@ -1,3 +1,4 @@
+// Center the registration form below the toolbar.
 .register-container {
   display: flex;
   justify-content: center;
@@ -7,6 +8,7 @@
   padding: 16px;
 }
 
+// Style the card, heading and logo.
 .register-card {
   width: 100%;
   max-width: 460px;
@@ -44,6 +46,7 @@
   color: #4caf50;
 }
 
+// Size the inputs, submit button and progress spinner.
 .full-width {
   width: 100%;
 }
@@ -63,6 +66,7 @@
   }
 }
 
+// Highlight the link back to login.
 .login-link {
   margin-top: 16px;
   text-align: center;

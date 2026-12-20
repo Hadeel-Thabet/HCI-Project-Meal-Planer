@@ -29,6 +29,17 @@ Use **maya@example.test** or **sam@example.test** with the password **MealMateDe
 | Meal planner | Choose a week and add a recipe to breakfast, lunch, dinner or snack on any day. |
 | Shopping list | From the planner, choose Generate Shopping List. Add the same chickpea bowl twice to see 500 g of chickpeas. Check off items by category or print the list. |
 
+## Angular Material
+
+MealMate uses Angular Material to keep controls consistent across pages. The recipe editor connects Material inputs and dropdowns to Angular reactive forms. When a field fails validation, `mat-error` shows feedback beside it. The recipe detail page uses `mat-checkbox` for the ingredient checklist and `MatSnackBar` to confirm actions such as saving a recipe.
+
+## Unit testing
+
+Run `npm test` (or `npm.cmd test` in Windows PowerShell) from the `meal-planner` folder. The tests use Node's built-in test runner (`node:test`) and strict assertions (`node:assert/strict`). They run without starting Angular or the Firebase emulators.
+
+- [Recipe filter tests](tests/recipe-filter.test.mjs) check multi-ingredient searches, cuisine and cooking-time filters, and sorting by rating or likes.
+- [Shopping list tests](tests/shopping-list.test.mjs) check repeated meals, empty plans and how ingredient quantities combine when units match.
+
 ## Project structure
 
 - `src/app/pages` contains the seven main pages plus login and registration.
@@ -45,4 +56,4 @@ The default configuration points to local Firebase services so the project can b
 
 To use your own cloud project, register a Firebase web app, enable Email/Password in Authentication and create a Firestore database. Copy the public web configuration into `src/environments/environment.ts`, set `useEmulators` to `false`, and publish the included rules to that database. The sample-data script always targets localhost. A hosted Angular build also needs a web server configured to serve `index.html` for application routes.
 
-Run `npm run build` for the production bundle and `npm test` for the shopping-list regression tests.
+Run `npm run build` for the production bundle.

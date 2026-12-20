@@ -1,10 +1,12 @@
 <mat-toolbar color="primary" class="navbar">
+  <!-- Link the brand to the home feed. -->
   <div class="navbar-left">
     <a routerLink="/home" class="brand">
       <mat-icon>restaurant</mat-icon>
       <span class="app-title">MealMate</span>
     </a>
 
+    <!-- Show the main page links for signed-in users. -->
     @if (authService.isLoggedIn()) {
       <nav class="nav-links">
         <a mat-button routerLink="/home" routerLinkActive="active">Home</a>
@@ -16,6 +18,7 @@
   </div>
 
   <div class="navbar-right">
+    <!-- Give signed-in cooks a shortcut to publish a recipe. -->
     @if (authService.isLoggedIn()) {
       <a mat-fab extended routerLink="/create-recipe" class="create-btn">
         <mat-icon>add</mat-icon>
@@ -23,6 +26,7 @@
       </a>
 
       <!-- Mobile nav menu -->
+      <!-- Open the compact page menu on smaller screens. -->
       <button
         mat-icon-button
         aria-label="Open navigation"
@@ -40,6 +44,7 @@
       </mat-menu>
 
       <!-- User menu -->
+      <!-- Open profile and sign-out actions for the current account. -->
       <button mat-icon-button aria-label="Open account menu" [matMenuTriggerFor]="userMenu">
         <mat-icon>account_circle</mat-icon>
       </button>
@@ -48,6 +53,7 @@
           <mat-icon>person</mat-icon>
           Profile
         </a>
+        <!-- Delegate logout to the navigation component. -->
         <button mat-menu-item (click)="logout()">
           <mat-icon>logout</mat-icon>
           Logout

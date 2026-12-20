@@ -1,4 +1,5 @@
 <mat-card class="recipe-card" appearance="outlined">
+  <!-- Open the recipe from its photo or fallback image. -->
   <a [routerLink]="['/recipe', recipe.id]" class="photo-link" [attr.aria-label]="recipe.title">
     @if (recipe.imageUrl) {
       <img [src]="recipe.imageUrl" [alt]="recipe.title" loading="lazy" />
@@ -7,6 +8,7 @@
     }
   </a>
   <mat-card-content>
+    <!-- Summarize the recipe before linking to its author. -->
     <div class="recipe-meta">
       <span>{{ recipe.cuisine }}</span
       ><span><mat-icon>schedule</mat-icon> {{ recipe.cookingTime }} min</span>
@@ -17,7 +19,9 @@
     <p>{{ recipe.description | truncate: 110 }}</p>
     <a class="author" [routerLink]="['/profile', recipe.authorId]">By {{ recipe.authorName }}</a>
   </mat-card-content>
+  <!-- Group actions that can be used directly from the feed. -->
   <mat-card-actions>
+    <!-- Toggle the current user's like. -->
     <button
       mat-icon-button
       aria-label="Like recipe"
@@ -28,6 +32,7 @@
       <mat-icon>{{ liked ? 'favorite' : 'favorite_border' }}</mat-icon></button
     ><span>{{ recipe.likes.length }}</span>
     <span class="score"><mat-icon>star</mat-icon> {{ recipe.averageRating || 'Unrated' }}</span>
+    <!-- Add or remove the recipe from bookmarks. -->
     <button
       mat-icon-button
       class="save-btn"
@@ -39,6 +44,7 @@
     >
       <mat-icon>{{ saved ? 'bookmark' : 'bookmark_border' }}</mat-icon>
     </button>
+    <!-- Show edit and delete controls when the parent enables them. -->
     @if (showManage) {
       <a
         mat-icon-button

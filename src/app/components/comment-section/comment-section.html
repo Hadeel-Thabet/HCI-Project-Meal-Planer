@@ -1,8 +1,11 @@
+<!-- Show the comment count for the recipe supplied by the parent. -->
 <section class="comments-section">
   <h2>Comments ({{ recipe.comments.length }})</h2>
+  <!-- Invite the first comment when the list is empty. -->
   @if (recipe.comments.length === 0) {
     <p class="empty-comments">No comments yet. Start the conversation!</p>
   } @else {
+    <!-- Track comments by ID and show each author's profile link and posting time. -->
     @for (comment of recipe.comments; track comment.id) {
       <article class="comment-item">
         <div class="comment-header">
@@ -16,7 +19,9 @@
       </article>
     }
   }
+  <!-- Prevent the browser from reloading the page when the form submits. -->
   <form class="comment-form" (submit)="$event.preventDefault(); post()">
+    <!-- Bind the textarea directly to a single reactive FormControl. -->
     <mat-form-field appearance="outline" class="full-width">
       <mat-label>Add a comment</mat-label>
       <textarea
@@ -26,13 +31,16 @@
         rows="3"
         placeholder="Share your thoughts or tips on this recipe..."
       ></textarea>
+      <!-- Show validation feedback after the user interacts with the field. -->
       @if (text.invalid && text.touched) {
         <mat-error>Please enter a comment before posting</mat-error>
       }
     </mat-form-field>
+    <!-- Display the error signal if saving fails. -->
     @if (error()) {
       <p class="error-text" role="alert">{{ error() }}</p>
     }
+    <!-- Disable the button for invalid text or a pending submission. -->
     <button mat-raised-button color="primary" type="submit" [disabled]="text.invalid || posting()">
       {{ posting() ? 'Posting...' : 'Post comment' }}
     </button>

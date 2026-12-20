@@ -1,3 +1,4 @@
+<!-- Present the sign-in card alongside the food photo. -->
 <div class="login-container">
   <figure class="food-photo">
     <img src="images/chickpea-bowl.jpg" alt="Chickpea and vegetable bowl" />
@@ -8,6 +9,7 @@
     <p class="intro">Sign in to your MealMate kitchen.</p>
 
     <div>
+      <!-- Connect login submission to the reactive form. -->
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Email</mat-label>
@@ -19,6 +21,7 @@
             placeholder="Enter your email"
           />
           <mat-icon matPrefix>email</mat-icon>
+          <!-- Explain missing or invalid email addresses after interaction. -->
           @if (loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched) {
             <mat-error>Email is required</mat-error>
           }
@@ -27,6 +30,7 @@
           }
         </mat-form-field>
 
+        <!-- Bind the password field and switch its visibility on request. -->
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Password</mat-label>
           <input
@@ -46,6 +50,7 @@
           >
             <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
+          <!-- Explain missing or short passwords. -->
           @if (
             loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched
           ) {
@@ -58,6 +63,7 @@
           }
         </mat-form-field>
 
+        <!-- Show progress on the login button during sign-in. -->
         <button
           mat-raised-button
           color="primary"

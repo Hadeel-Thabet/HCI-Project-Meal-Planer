@@ -11,6 +11,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../services/auth.service';
 
+// Register the login form and Material controls.
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -30,10 +31,12 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './login.scss',
 })
 export class LoginComponent {
+  // Track password visibility and sign-in progress.
   loginForm: FormGroup;
   hidePassword = true;
   isLoading = false;
 
+  // Inject account, routing and feedback services.
   constructor(
     private changes: ChangeDetectorRef,
     private route: ActivatedRoute,
@@ -41,25 +44,30 @@ export class LoginComponent {
     private router: Router,
     private snackBar: MatSnackBar,
   ) {
+    // Require a valid email and at least six password characters.
     this.loginForm = new FormGroup({
       email: new FormControl('', [Validators.required, Validators.email]),
       password: new FormControl('', [Validators.required, Validators.minLength(6)]),
     });
   }
 
+  // Submit only valid credentials.
   async onSubmit() {
     if (this.loginForm.invalid) return;
 
     this.isLoading = true;
     try {
       await this.authService.login(this.loginForm.value.email, this.loginForm.value.password);
+      // Return to the requested internal path or Home.
       const next = this.route.snapshot.queryParamMap.get('next');
       await this.router.navigateByUrl(
         next?.startsWith('/') && !next.startsWith('//') ? next : '/home',
       );
     } catch (error: any) {
+      // Show a readable login error.
       this.snackBar.open(this.authService.errorMessage(error), 'Close', { duration: 4000 });
     } finally {
+      // Refresh the button after the request finishes.
       this.isLoading = false;
       this.changes.markForCheck();
     }

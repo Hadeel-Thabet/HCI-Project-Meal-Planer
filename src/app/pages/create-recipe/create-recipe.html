@@ -1,8 +1,10 @@
 <div class="create-recipe-page">
+  <!-- Use the route ID to choose the page heading. -->
   <h1>{{ editId ? 'Edit recipe' : 'Create a recipe' }}</h1>
 
+  <!-- Bind the reactive form and call onSubmit when the user submits it. -->
   <form [formGroup]="recipeForm" (ngSubmit)="onSubmit()">
-    <!-- Basic Info Section -->
+    <!-- Collect the recipe details and show validation feedback beside the fields. -->
     <mat-card class="form-section">
       <mat-card-header>
         <mat-card-title>
@@ -11,6 +13,7 @@
         </mat-card-title>
       </mat-card-header>
       <mat-card-content>
+        <!-- Show the title error that matches the failed validator. -->
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Recipe Title</mat-label>
           <input matInput formControlName="title" placeholder="Enter recipe title" />
@@ -23,6 +26,7 @@
           }
         </mat-form-field>
 
+        <!-- Check that the description has enough characters and contains real text. -->
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Description</mat-label>
           <textarea
@@ -43,6 +47,7 @@
           }
         </mat-form-field>
 
+        <!-- Pass the selected file to the component for validation and preview. -->
         <div class="photo-field">
           <label for="recipe-photo">Recipe photo <small>(optional, up to 300 KB)</small></label>
           <input
@@ -55,6 +60,7 @@
           @if (photoError) {
             <p role="alert">{{ photoError }}</p>
           }
+          <!-- Offer a URL when the user has no local photo selected. -->
           @if (!isUploadedPhoto) {
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Or use a photo URL</mat-label>
@@ -66,6 +72,7 @@
               />
             </mat-form-field>
           }
+          <!-- Preview either photo source and let the user clear it. -->
           @if (recipeForm.controls.imageUrl.value?.trim()) {
             <div class="photo-preview">
               <img [src]="recipeForm.controls.imageUrl.value" alt="Recipe photo preview" />
@@ -76,6 +83,7 @@
           }
         </div>
 
+        <!-- Require a cooking time and serving count of at least one. -->
         <div class="row">
           <mat-form-field appearance="outline">
             <mat-label>Cooking Time (minutes)</mat-label>
@@ -105,6 +113,7 @@
             }
           </mat-form-field>
 
+          <!-- Build the cuisine dropdown from the component's options. -->
           <mat-form-field appearance="outline">
             <mat-label>Cuisine</mat-label>
             <mat-select formControlName="cuisine">
@@ -122,7 +131,7 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Ingredients Section -->
+    <!-- Collect each ingredient as a group of related form controls. -->
     <mat-card class="form-section">
       <mat-card-header>
         <mat-card-title>
@@ -132,6 +141,7 @@
       </mat-card-header>
       <mat-card-content>
         <div formArrayName="ingredients">
+          <!-- Track each group by identity and bind its fields by array index. -->
           @for (ingredient of ingredients.controls; track ingredient; let i = $index) {
             <div [formGroupName]="i" class="ingredient-row">
               <mat-form-field appearance="outline" class="ingredient-name">
@@ -142,6 +152,7 @@
                 }
               </mat-form-field>
 
+              <!-- Show an error if the amount is missing or too small. -->
               <mat-form-field appearance="outline" class="ingredient-qty">
                 <mat-label>Qty</mat-label>
                 <input matInput type="number" formControlName="quantity" placeholder="2" />
@@ -150,6 +161,7 @@
                 }
               </mat-form-field>
 
+              <!-- Choose a unit for the ingredient quantity. -->
               <mat-form-field appearance="outline" class="ingredient-unit">
                 <mat-label>Unit</mat-label>
                 <mat-select formControlName="unit">
@@ -162,6 +174,7 @@
                 }
               </mat-form-field>
 
+              <!-- Use the category to group ingredients on the shopping list. -->
               <mat-form-field appearance="outline" class="ingredient-cat">
                 <mat-label>Category</mat-label>
                 <mat-select formControlName="category">
@@ -171,6 +184,7 @@
                 </mat-select>
               </mat-form-field>
 
+              <!-- Keep at least one ingredient row visible. -->
               <button
                 mat-icon-button
                 color="warn"
@@ -184,6 +198,7 @@
           }
         </div>
 
+        <!-- Append a row without submitting the recipe. -->
         <button mat-stroked-button color="primary" type="button" (click)="addIngredient()">
           <mat-icon>add</mat-icon>
           Add Ingredient
@@ -191,7 +206,7 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Steps Section -->
+    <!-- Keep cooking instructions in the order shown in the form. -->
     <mat-card class="form-section">
       <mat-card-header>
         <mat-card-title>
@@ -201,6 +216,7 @@
       </mat-card-header>
       <mat-card-content>
         <div formArrayName="steps">
+          <!-- Bind each step by index and display its number starting at one. -->
           @for (step of steps.controls; track step; let i = $index) {
             <div [formGroupName]="i" class="step-row">
               <span class="step-number">{{ i + 1 }}</span>
@@ -218,6 +234,7 @@
                 }
               </mat-form-field>
 
+              <!-- Disable moves past either end and keep at least one step. -->
               <div class="step-actions">
                 <button mat-icon-button type="button" aria-label="Move step up" (click)="moveStepUp(i)" [disabled]="i === 0">
                   <mat-icon>arrow_upward</mat-icon>
@@ -244,6 +261,7 @@
           }
         </div>
 
+        <!-- Append another blank instruction. -->
         <button mat-stroked-button color="primary" type="button" (click)="addStep()">
           <mat-icon>add</mat-icon>
           Add Step
@@ -251,7 +269,7 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Nutritional Facts Section -->
+    <!-- Collect optional calories and nutrients for the recipe. -->
     <mat-card class="form-section">
       <mat-card-header>
         <mat-card-title>
@@ -284,7 +302,7 @@
       </mat-card-content>
     </mat-card>
 
-    <!-- Submit -->
+    <!-- Disable submission while the form is invalid, loading or saving. -->
     <div class="submit-section">
       <button
         mat-raised-button
@@ -293,6 +311,7 @@
         [disabled]="recipeForm.invalid || submitting || loading"
         class="submit-btn"
       >
+        <!-- Show progress or the action for the current editor mode. -->
         @if (submitting) {
           Saving…
         } @else {

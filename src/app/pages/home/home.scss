@@ -1,8 +1,10 @@
+// Center the feed with responsive side padding.
 .home-container {
   max-width: 1200px;
   margin: auto;
   padding: 42px clamp(16px, 4vw, 48px);
 }
+// Place the search link alongside the feed heading.
 .feed-heading {
   display: flex;
   align-items: center;
@@ -16,6 +18,7 @@ h1 {
   letter-spacing: -0.045em;
   margin: 0;
 }
+// Group the feed filters and highlight the pressed button.
 .feed-tabs {
   display: flex;
   gap: 16px;
@@ -35,6 +38,7 @@ h1 {
   border-color: #325739;
   font-weight: 600;
 }
+// Arrange recipe cards in a flexible grid.
 .recipe-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));

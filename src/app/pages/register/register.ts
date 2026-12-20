@@ -19,6 +19,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { AuthService } from '../../services/auth.service';
 
+// Register the account form and Material controls.
 @Component({
   selector: 'app-register',
   standalone: true,
@@ -38,10 +39,12 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './register.scss',
 })
 export class RegisterComponent {
+  // Track registration progress and password visibility.
   registerForm: FormGroup;
   hidePassword = true;
   hideConfirmPassword = true;
   isLoading = false;
+  // Show password mismatch errors on the touched confirmation field.
   confirmPasswordMatcher: ErrorStateMatcher = {
     isErrorState: (control) =>
       !!(
@@ -51,12 +54,14 @@ export class RegisterComponent {
       ),
   };
 
+  // Inject account, routing and feedback services.
   constructor(
     private changes: ChangeDetectorRef,
     private authService: AuthService,
     private router: Router,
     private snackBar: MatSnackBar,
   ) {
+    // Validate each field and compare passwords across the form.
     this.registerForm = new FormGroup(
       {
         displayName: new FormControl('', [Validators.required, Validators.minLength(3), Validators.pattern(/\S/)]),
@@ -73,17 +78,20 @@ export class RegisterComponent {
     const password = control.get('password');
     const confirmPassword = control.get('confirmPassword');
 
+    // Return a named error for different passwords or null for a match.
     if (password && confirmPassword && password.value !== confirmPassword.value) {
       return { passwordMismatch: true };
     }
     return null;
   }
 
+  // Submit only valid account details.
   async onSubmit() {
     if (this.registerForm.invalid) return;
 
     this.isLoading = true;
     try {
+      // Register the user and open Home.
       await this.authService.register(
         this.registerForm.value.email,
         this.registerForm.value.password,
@@ -91,8 +99,10 @@ export class RegisterComponent {
       );
       this.router.navigate(['/home']);
     } catch (error: any) {
+      // Explain a failed registration.
       this.snackBar.open(this.authService.errorMessage(error), 'Close', { duration: 4000 });
     } finally {
+      // Restore the submit button after the request.
       this.isLoading = false;
       this.changes.markForCheck();
     }

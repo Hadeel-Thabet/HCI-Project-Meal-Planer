@@ -1,9 +1,11 @@
+// Center the shopping checklist.
 .shopping-container {
   max-width: 760px;
   margin: 24px auto;
   padding: 0 16px;
 }
 
+// Align the heading with the week selector.
 .page-header {
   display: flex;
   align-items: center;
@@ -27,6 +29,7 @@
     }
   }
 
+  // Group the date range and navigation arrows.
   .week-nav {
     display: flex;
     align-items: center;
@@ -42,6 +45,7 @@
   }
 }
 
+// Center the spinner and empty plan message.
 .spinner-center {
   display: flex;
   justify-content: center;
@@ -75,6 +79,7 @@
   }
 }
 
+// Arrange item counts with clear and print actions.
 .actions-bar {
   display: flex;
   align-items: center;
@@ -100,6 +105,7 @@
   }
 }
 
+// Style the checklist card and its empty state.
 .list-card {
   padding: 8px 0;
 }
@@ -120,6 +126,7 @@
   }
 }
 
+// Align category names with their icons.
 .panel-title {
   display: flex;
   align-items: center;
@@ -132,6 +139,7 @@
   }
 }
 
+// Give each item a row and mark checked text with a line.
 .items-list {
   display: flex;
   flex-direction: column;
@@ -167,6 +175,7 @@
 }
 
 // Print styles
+// Hide actions and simplify category panels for printing.
 @media print {
   .actions-bar { display: none; }
   .page-header .week-label { display: block; }

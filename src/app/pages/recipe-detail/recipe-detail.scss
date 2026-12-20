@@ -1,3 +1,4 @@
+// Center the loading indicator.
 .loading-container {
   display: flex;
   justify-content: center;
@@ -5,6 +6,7 @@
   min-height: 400px;
 }
 
+// Keep the recipe in a readable central column.
 .recipe-detail-page {
   max-width: 800px;
   margin: 0 auto;
@@ -12,6 +14,7 @@
 }
 
 // Hero Section
+// Reserve the header area for a photo or placeholder.
 .hero-section {
   width: 100%;
   height: 350px;
@@ -41,6 +44,7 @@
   }
 }
 
+// Space the title, author link and description.
 .content-container {
   padding: 24px 16px;
 }
@@ -80,6 +84,7 @@
 }
 
 // Stats Row
+// Group cooking details with the rating summary.
 .stats-row {
   margin-bottom: 16px;
 }
@@ -98,6 +103,7 @@
 }
 
 // Action Buttons
+// Align actions and distinguish liked and saved states.
 .action-buttons {
   display: flex;
   align-items: center;
@@ -128,6 +134,7 @@ h2 {
 }
 
 // Ingredients
+// Mark checked ingredients visually.
 .ingredients-section {
   .ingredient-item {
     padding: 6px 0;
@@ -140,6 +147,7 @@ h2 {
 }
 
 // Cooking Steps
+// Arrange numbered steps in separate cards.
 .steps-section {
   .step-card {
     margin-bottom: 12px;
@@ -172,6 +180,7 @@ h2 {
 }
 
 // Nutrition
+// Lay out nutrient values and labels in a grid.
 .nutrition-section {
   .nutrition-card {
     max-width: 400px;
@@ -204,6 +213,7 @@ h2 {
 }
 
 // Reviews
+// Separate each review and format its author, date and text.
 .reviews-section {
   .review-card {
     margin-bottom: 12px;
@@ -227,6 +237,7 @@ h2 {
     margin: 0;
   }
 
+  // Style the rating form and empty review message.
   .rate-form-card {
     margin-top: 16px;
   }
@@ -251,6 +262,7 @@ h2 {
   width: 100%;
 }
 
+// Separate sections and style the missing recipe message.
 mat-divider {
   margin: 8px 0;
 }

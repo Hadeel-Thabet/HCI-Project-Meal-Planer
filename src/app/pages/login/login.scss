@@ -1,3 +1,4 @@
+// Place the food photo and login form in two columns.
 .login-container {
   max-width: 1300px;
   margin: 0 auto;
@@ -7,6 +8,7 @@
   align-items: stretch;
   min-height: min(770px, calc(100svh - 72px));
 }
+// Fit the image and position its caption.
 .food-photo {
   position: relative;
   min-height: 465px;
@@ -40,6 +42,7 @@
     sans-serif;
   color: #4d5c4e;
 }
+// Style the sign-in panel and introductory text.
 .login-card {
   background: transparent;
   box-shadow: none;
@@ -61,6 +64,7 @@ h1 {
   margin: 0 0 28px;
   font-size: 16px;
 }
+// Arrange the fields and distinguish the disabled button.
 form {
   display: grid;
   gap: 4px;
@@ -77,12 +81,14 @@ form {
 .login-btn:disabled {
   opacity: 0.58;
 }
+// Set the registration link apart from the form.
 .register-link {
   margin: 22px 0 0;
 }
 .register-link a {
   font-weight: 600;
 }
+// Adapt the photo and login panel to narrow screens.
 @media (max-width: 740px) {
   .login-container {
     grid-template-columns: 1fr;

@@ -1,15 +1,18 @@
 <div class="profile-container">
+  <!-- Show the spinner while the profile loads. -->
   @if (loading) {
     <div class="spinner-center">
       <mat-spinner></mat-spinner>
     </div>
   }
 
+  <!-- Render profile data only after a successful lookup. -->
   @if (!loading && profileUser) {
     <!-- Profile Header -->
     <mat-card class="profile-header-card">
       <div class="profile-header">
         <div class="avatar-section">
+          <!-- Substitute an avatar icon when the user has no photo. -->
           @if (profileUser.photoURL) {
             <img [src]="profileUser.photoURL" alt="Avatar" class="avatar-img" />
           } @else {
@@ -23,6 +26,7 @@
           <p class="bio">{{ profileUser.bio || 'No bio yet.' }}</p>
         </div>
         <div class="profile-actions">
+          <!-- Offer editing to the owner and a follow button to other users. -->
           @if (isOwnProfile) {
             <button mat-raised-button color="primary" (click)="openEditProfile()">
               <mat-icon>edit</mat-icon> Edit Profile
@@ -42,6 +46,7 @@
       </div>
 
       <!-- Stats Row -->
+      <!-- Display counts for recipes and social connections. -->
       <div class="stats-row">
         <div class="stat-item">
           <span class="stat-value">{{ userRecipes.length }}</span>
@@ -63,6 +68,7 @@
       <!-- My Recipes Tab -->
       <mat-tab label="Recipes">
         <div class="tab-content">
+          <!-- Show an empty message or the author's published recipes. -->
           @if (userRecipes.length === 0) {
             <div class="empty-state">
               <mat-icon>restaurant_menu</mat-icon>
@@ -70,6 +76,7 @@
             </div>
           } @else {
             <div class="recipes-grid">
+              <!-- Let the owner manage cards and handle recipe deletion. -->
               @for (recipe of userRecipes; track recipe.id) {
                 <app-recipe-card
                   [recipe]="recipe"
@@ -84,6 +91,7 @@
       </mat-tab>
 
       <!-- Saved Recipes Tab -->
+      <!-- Restrict the saved recipes tab to its owner. -->
       @if (isOwnProfile) {
         <mat-tab label="Saved Recipes">
           <div class="tab-content">
@@ -94,6 +102,7 @@
               </div>
             } @else {
               <div class="recipes-grid">
+                <!-- Refresh bookmarks when a saved card changes. -->
                 @for (recipe of savedRecipes; track recipe.id) {
                   <app-recipe-card
                     [recipe]="recipe"
@@ -108,6 +117,7 @@
       <!-- Followers Tab -->
       <mat-tab label="Followers">
         <div class="tab-content">
+          <!-- Show a message if nobody follows this user yet. -->
           @if (followers.length === 0) {
             <div class="empty-state">
               <mat-icon>group</mat-icon>
@@ -115,6 +125,7 @@
             </div>
           } @else {
             <div class="users-list">
+              <!-- Link each highlighted follower row to its profile. -->
               @for (user of followers; track user.uid) {
                 <div class="user-row" appHighlight="#eef5ee">
                   <a class="user-card" [routerLink]="['/profile', user.uid]">
@@ -127,6 +138,7 @@
                       <span class="user-name">{{ user.displayName }}</span>
                     </div>
                   </a>
+                  <!-- Hide the follow action on the viewer's own row. -->
                   @if (!isCurrentUser(user.uid)) {
                     <button
                       mat-stroked-button
@@ -147,6 +159,7 @@
       <!-- Following Tab -->
       <mat-tab label="Following">
         <div class="tab-content">
+          <!-- Handle an empty following list. -->
           @if (following.length === 0) {
             <div class="empty-state">
               <mat-icon>group</mat-icon>
@@ -154,6 +167,7 @@
             </div>
           } @else {
             <div class="users-list">
+              <!-- Display each followed cook with a profile link. -->
               @for (user of following; track user.uid) {
                 <div class="user-row" appHighlight="#eef5ee">
                   <a class="user-card" [routerLink]="['/profile', user.uid]">
@@ -166,6 +180,7 @@
                       <span class="user-name">{{ user.displayName }}</span>
                     </div>
                   </a>
+                  <!-- Allow follow changes for other accounts only. -->
                   @if (!isCurrentUser(user.uid)) {
                     <button
                       mat-stroked-button
@@ -185,6 +200,7 @@
     </mat-tab-group>
   }
 
+  <!-- Distinguish a loading error from a missing profile. -->
   @if (error) {
     <p role="alert">{{ error }}</p>
   } @else if (!loading && !profileUser) {

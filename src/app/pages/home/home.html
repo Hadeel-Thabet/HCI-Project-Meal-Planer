@@ -1,20 +1,24 @@
+<!-- Introduce the feed and link to recipe search. -->
 <main class="home-container">
   <header class="feed-heading">
     <h1>Recipe feed</h1>
     <a mat-stroked-button routerLink="/explore">Search recipes</a>
   </header>
+  <!-- Switch between all recipes and followed authors. -->
   <div class="feed-tabs" aria-label="Filter recipe feed">
     <button [attr.aria-pressed]="!followingOnly" (click)="followingOnly = false">
       All recipes
     </button>
     <button [attr.aria-pressed]="followingOnly" (click)="followingOnly = true">Following</button>
   </div>
+  <!-- Show progress or a loading error before rendering the feed. -->
   @if (loading()) {
     <mat-spinner diameter="36" aria-label="Loading recipes"></mat-spinner>
   } @else if (error()) {
     <p role="alert">{{ error() }}</p>
   } @else if (visibleRecipes.length) {
     <div class="recipe-grid">
+      <!-- Track cards by recipe ID and show a prompt for an empty feed. -->
       @for (recipe of visibleRecipes; track recipe.id) {
         <app-recipe-card [recipe]="recipe" />
       }

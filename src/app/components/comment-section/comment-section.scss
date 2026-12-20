@@ -1,3 +1,4 @@
+// Define the section heading and empty discussion message.
 .comments-section {
   h2 {
     font-size: 20px;
@@ -12,6 +13,7 @@
     margin: 0 0 16px;
   }
 
+  // Separate comments while keeping the last row clean.
   .comment-item {
     padding: 12px 0;
     border-bottom: 1px solid var(--app-border);
@@ -21,6 +23,7 @@
     }
   }
 
+  // Group the author and posting time above each comment.
   .comment-header {
     display: flex;
     align-items: center;
@@ -38,6 +41,7 @@
     }
   }
 
+  // Format the comment body separately from its metadata.
   .comment-text {
     font-size: 14px;
     line-height: 1.5;
@@ -45,6 +49,7 @@
     color: var(--app-text);
   }
 
+  // Space the entry field and highlight submission errors.
   .comment-form {
     margin-top: 16px;
   }

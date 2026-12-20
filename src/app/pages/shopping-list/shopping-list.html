@@ -2,6 +2,7 @@
   <!-- Page Header -->
   <div class="page-header">
     <h1><mat-icon>shopping_cart</mat-icon> Shopping List</h1>
+    <!-- Move to the previous or next shopping week. -->
     <div class="week-nav">
       <button mat-icon-button (click)="changeWeek(-7)" matTooltip="Previous week" aria-label="Previous week">
         <mat-icon>chevron_left</mat-icon>
@@ -13,12 +14,14 @@
     </div>
   </div>
 
+  <!-- Show progress while ingredients are being calculated. -->
   @if (loading) {
     <div class="spinner-center">
       <mat-spinner></mat-spinner>
     </div>
   }
 
+  <!-- Guide users with no planned meals back to the planner. -->
   @if (!loading && hasNoMealPlan) {
     <mat-card class="empty-card">
       <mat-icon class="empty-icon">event_busy</mat-icon>
@@ -32,9 +35,11 @@
     </mat-card>
   }
 
+  <!-- Show an error if the list could not load. -->
   @if (error) { <p role="alert">{{ error }}</p> }
   @else if (!loading && !hasNoMealPlan) {
     <!-- Actions Bar -->
+    <!-- Display progress and offer actions for clearing or printing. -->
     <div class="actions-bar">
       <span class="item-count">{{ totalItems }} item{{ totalItems === 1 ? '' : 's' }} ({{ checkedCount }} checked)</span>
       <div class="action-buttons">
@@ -54,6 +59,7 @@
 
     <!-- Categories -->
     <mat-card class="list-card">
+      <!-- Handle a list emptied by clearing checked items. -->
       @if (categoryGroups.length === 0) {
         <div class="empty-list">
           <mat-icon>check_circle</mat-icon>
@@ -61,6 +67,7 @@
         </div>
       } @else {
         <mat-accordion multi>
+          <!-- Render one expandable panel per category. -->
           @for (group of categoryGroups; track group.category) {
             <mat-expansion-panel [expanded]="true">
               <mat-expansion-panel-header>
@@ -74,6 +81,7 @@
               </mat-expansion-panel-header>
 
               <div class="items-list">
+                <!-- Bind each checkbox and its visual state to the shopping item. -->
                 @for (item of group.items; track item.ingredient) {
                   <div class="shopping-item" [class.checked]="item.checked">
                     <mat-checkbox

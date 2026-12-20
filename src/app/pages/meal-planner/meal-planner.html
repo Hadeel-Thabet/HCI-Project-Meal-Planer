@@ -2,6 +2,7 @@
   <!-- Header -->
   <div class="planner-header">
     <h1><mat-icon>calendar_today</mat-icon> Meal Planner</h1>
+    <!-- Move the displayed week seven days in either direction. -->
     <div class="week-nav">
       <button mat-icon-button (click)="changeWeek(-7)" matTooltip="Previous week">
         <mat-icon>chevron_left</mat-icon>
@@ -13,12 +14,14 @@
     </div>
   </div>
 
+  <!-- Show progress while the selected week loads. -->
   @if (loading) {
     <div class="spinner-center">
       <mat-spinner></mat-spinner>
     </div>
   }
 
+  <!-- Display a request error before the weekly grid. -->
   @if (error) {
     <p role="alert">{{ error }}</p>
   } @else if (!loading) {
@@ -35,11 +38,13 @@
           </tr>
         </thead>
         <tbody>
+          <!-- Build one row per day and one cell per meal type. -->
           @for (day of days; track day) {
             <tr class="day-row">
               <td class="day-name">{{ day }}</td>
               @for (mealType of mealTypes; track mealType) {
                 <td class="meal-cell">
+                  <!-- Link assigned meals to their recipes and allow removal. -->
                   @if (getMealSlot(day, mealType); as slot) {
                     <div class="meal-assigned">
                       <a [routerLink]="['/recipe', slot.recipeId]" class="recipe-link">
@@ -55,6 +60,7 @@
                       </button>
                     </div>
                   } @else {
+                    <!-- Open the recipe picker for an empty slot. -->
                     <button
                       mat-icon-button
                       class="add-btn"
@@ -75,6 +81,7 @@
 
     <!-- Footer -->
     <div class="planner-footer">
+      <!-- Generate a list for the week currently displayed. -->
       <button mat-raised-button color="primary" (click)="generateShoppingList()">
         <mat-icon>shopping_cart</mat-icon>
         Generate Shopping List

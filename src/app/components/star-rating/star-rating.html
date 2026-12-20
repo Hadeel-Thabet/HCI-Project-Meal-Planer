@@ -1,8 +1,12 @@
+<!-- Give the star group a readable score for assistive technology. -->
 <div class="star-rating" [attr.aria-label]="rating + ' out of 5 stars'">
+  <!-- Render one icon or button for each of the five positions. -->
   @for (star of stars; track star) {
+    <!-- Read-only stars show the score without accepting clicks. -->
     @if (readonly) {
       <mat-icon class="star-icon">{{ getStarIcon(star) }}</mat-icon>
     } @else {
+      <!-- Send the clicked position to rate without submitting the parent form. -->
       <button
         type="button"
         class="rate-button"

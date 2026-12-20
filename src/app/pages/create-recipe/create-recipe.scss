@@ -1,3 +1,4 @@
+// Center the editor and limit its width.
 .create-recipe-page {
   max-width: 800px;
   margin: 0 auto;
@@ -11,6 +12,7 @@
   }
 }
 
+// Separate form cards and align their titles with icons.
 .form-section {
   margin-bottom: 24px;
 
@@ -30,6 +32,7 @@
   width: 100%;
 }
 
+// Group the picker, preview and photo errors.
 .photo-field {
   display: grid;
   gap: 10px;
@@ -47,6 +50,7 @@
   color: #97382d;
 }
 // Row of small inputs
+// Arrange the basic fields in a flexible row.
 .row {
   display: flex;
   gap: 16px;
@@ -59,6 +63,7 @@
 }
 
 // Ingredients
+// Allocate space for ingredient names, quantities, units and categories.
 .ingredient-row {
   display: flex;
   gap: 8px;
@@ -88,6 +93,7 @@
 }
 
 // Steps
+// Line up step numbers, text inputs and reorder buttons.
 .step-row {
   display: flex;
   gap: 12px;
@@ -120,6 +126,7 @@
 }
 
 // Nutrition
+// Group the optional nutrition fields together.
 .nutrition-row {
   display: flex;
   gap: 16px;
@@ -132,6 +139,7 @@
 }
 
 // Submit
+// Separate the save button from the last card.
 .submit-section {
   display: flex;
   justify-content: center;

@@ -16,11 +16,13 @@ import { ShoppingListService } from '../../services/shopping-list.service';
 import { ShoppingItem } from '../../models/recipe.model';
 import { countPlannedRecipes } from '../../models/shopping-list';
 
+// Pair a category heading with its shopping items.
 interface CategoryGroup {
   category: string;
   items: ShoppingItem[];
 }
 
+// Register the checklist and its Material controls.
 @Component({
   selector: 'app-shopping-list',
   standalone: true,
@@ -40,6 +42,7 @@ interface CategoryGroup {
   styleUrl: './shopping-list.scss',
 })
 export class ShoppingListComponent implements OnInit {
+  // Track the week, groups and loading state.
   loading = true;
   hasNoMealPlan = false;
   error = '';
@@ -48,6 +51,7 @@ export class ShoppingListComponent implements OnInit {
   weekLabel = '';
   currentUser: any = null;
 
+  // Inject routing, account, planning and shopping services.
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -58,9 +62,11 @@ export class ShoppingListComponent implements OnInit {
     private snackBar: MatSnackBar,
   ) {}
 
+  // Reload when the week in the URL changes.
   ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
     this.route.queryParams.subscribe((params) => {
+      // Parse date-only values locally and use today for invalid dates.
       if (params['week']) {
         const raw = params['week'];
         const date = new Date(raw.length === 10 ? raw + 'T00:00:00' : raw);
@@ -73,6 +79,7 @@ export class ShoppingListComponent implements OnInit {
     });
   }
 
+  // Find Monday at midnight, including when the date is Sunday.
   getMonday(date: Date): Date {
     const d = new Date(date);
     const day = d.getDay();
@@ -82,6 +89,7 @@ export class ShoppingListComponent implements OnInit {
     return d;
   }
 
+  // Format the seven-day range for the heading.
   updateWeekLabel() {
     const start = this.weekStart;
     const end = new Date(start);
@@ -90,6 +98,7 @@ export class ShoppingListComponent implements OnInit {
     this.weekLabel = `${start.toLocaleDateString('en-US', opts)} - ${end.toLocaleDateString('en-US', { ...opts, year: 'numeric' })}`;
   }
 
+  // Update the URL to trigger a reload for another week.
   changeWeek(offset: number) {
     const next = new Date(this.weekStart);
     next.setDate(next.getDate() + offset);
@@ -98,6 +107,7 @@ export class ShoppingListComponent implements OnInit {
     });
   }
 
+  // Clear previous results before loading the week's plan.
   async loadShoppingList() {
     if (!this.currentUser) return;
     this.loading = true;
@@ -106,10 +116,12 @@ export class ShoppingListComponent implements OnInit {
     this.categoryGroups = [];
     try {
       const mealPlan = await this.mealPlanService.getMealPlan(this.currentUser.uid, this.weekStart);
+      // Show the empty state for a week without meals.
       if (!mealPlan || countPlannedRecipes(mealPlan.meals).size === 0) {
         this.hasNoMealPlan = true;
         return;
       }
+      // Generate totals and check for missing ingredients.
       const items = await this.shopping.generate(mealPlan);
       if (items.length === 0) {
         this.hasNoMealPlan = true;
@@ -119,11 +131,13 @@ export class ShoppingListComponent implements OnInit {
     } catch (err) {
       this.error = 'Could not load your shopping list. Please refresh.';
     } finally {
+      // Refresh the view even after an error or early return.
       this.loading = false;
       this.changes.markForCheck();
     }
   }
 
+  // Group items by category with Other as the fallback.
   groupByCategory(items: ShoppingItem[]) {
     const map = new Map<string, ShoppingItem[]>();
     for (const item of items) {
@@ -131,15 +145,18 @@ export class ShoppingListComponent implements OnInit {
       if (!map.has(cat)) map.set(cat, []);
       map.get(cat)!.push(item);
     }
+    // Sort the groups alphabetically.
     this.categoryGroups = Array.from(map.entries())
       .map(([category, items]) => ({ category, items }))
       .sort((a, b) => a.category.localeCompare(b.category));
   }
 
+  // Toggle one checkbox in the current view.
   toggleItem(item: ShoppingItem) {
     item.checked = !item.checked;
   }
 
+  // Remove checked items and any groups left empty.
   clearChecked() {
     for (const group of this.categoryGroups) {
       group.items = group.items.filter((item) => !item.checked);
@@ -148,18 +165,22 @@ export class ShoppingListComponent implements OnInit {
     this.snackBar.open('Checked items removed', 'Close', { duration: 2000 });
   }
 
+  // Count checked items across all groups.
   get checkedCount(): number {
     return this.categoryGroups.reduce((sum, g) => sum + g.items.filter((i) => i.checked).length, 0);
   }
 
+  // Count all remaining items.
   get totalItems(): number {
     return this.categoryGroups.reduce((sum, g) => sum + g.items.length, 0);
   }
 
+  // Open the browser print dialog.
   printList() {
     window.print();
   }
 
+  // Pick a category icon with a generic fallback.
   getCategoryIcon(category: string): string {
     const icons: { [key: string]: string } = {
       Produce: 'eco',

@@ -1,7 +1,9 @@
+// Use Node's test runner and strict comparisons to check the filter helper.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { filterAndSortRecipes } from '../src/app/models/recipe-filter.ts';
 
+// Use three recipes with different times, ingredients, ratings and likes.
 const sampleRecipes = [
   {
     id: 'bowl',
@@ -49,27 +51,32 @@ const sampleRecipes = [
   },
 ];
 
+// Only the bowl contains both chickpeas and feta.
 test('multi-ingredient search matches recipes containing all listed terms', () => {
   const results = filterAndSortRecipes(sampleRecipes, 'chickpeas, feta');
   assert.deepEqual(results.map((r) => r.id), ['bowl']);
 });
 
+// Check that a 30-minute Italian recipe falls in the middle bracket.
 test('filters by cuisine and cooking time brackets', () => {
   assert.deepEqual(
     filterAndSortRecipes(sampleRecipes, '', 'Italian', '30-60min').map((r) => r.id),
     ['pasta'],
   );
+  // Only the curry matches both the search and the long cooking time.
   assert.deepEqual(
     filterAndSortRecipes(sampleRecipes, 'chickpeas', 'All', 'Over 60min').map((r) => r.id),
     ['curry'],
   );
 });
 
+// The curry has the highest score, so it should come first.
 test('sorts recipes by highest rating or popularity (likes)', () => {
   assert.deepEqual(
     filterAndSortRecipes(sampleRecipes, '', 'All', 'All', 'rating').map((r) => r.id),
     ['curry', 'bowl', 'pasta'],
   );
+  // The pasta has the most likes, so popularity changes the order.
   assert.deepEqual(
     filterAndSortRecipes(sampleRecipes, '', 'All', 'All', 'popular').map((r) => r.id),
     ['pasta', 'curry', 'bowl'],

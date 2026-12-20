@@ -1,21 +1,25 @@
+<!-- Identify the day and meal slot supplied by the planner. -->
 <h2 mat-dialog-title>
   <mat-icon>add_circle</mat-icon>
   Add Meal — {{ data.day }} {{ data.mealType | titlecase }}
 </h2>
 
 <mat-dialog-content>
+  <!-- Bind the search field to the recipe filter. -->
   <mat-form-field appearance="outline" class="search-field">
     <mat-label>Search recipes</mat-label>
     <mat-icon matPrefix>search</mat-icon>
     <input matInput [formControl]="searchControl" placeholder="Type recipe name..." />
   </mat-form-field>
 
+  <!-- Show progress while recipes load. -->
   @if (searching()) {
     <div class="spinner-wrap">
       <mat-spinner diameter="36"></mat-spinner>
     </div>
   }
 
+  <!-- Distinguish a failed request from a search with no matches. -->
   @if (error()) {
     <p role="alert">{{ error() }}</p>
   } @else if (!searching()) {
@@ -26,6 +30,7 @@
       </div>
     } @else {
       <div class="recipe-options">
+        <!-- Return the selected recipe when the user clicks a result. -->
         @for (recipe of searchResults; track recipe.id) {
           <button mat-button class="recipe-list-item" (click)="selectRecipe(recipe)">
             <div class="recipe-item-content">
@@ -43,5 +48,6 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
+  <!-- Close the picker without changing the plan. -->
   <button mat-button (click)="cancel()">Cancel</button>
 </mat-dialog-actions>
